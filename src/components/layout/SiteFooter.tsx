@@ -78,7 +78,6 @@ export function SiteFooter() {
                 className="rounded-xl p-2.5 transition-all hover:bg-white hover:text-indigo-600 hover:shadow-sm ring-1 ring-transparent hover:ring-slate-200"
                 aria-label={s.label}
               >
-                {/* এখানে any এর বদলে টাইপ কাস্টিং ঠিক করা হয়েছে */}
                 <SocialIcon icon={s.icon as "x" | "github" | "linkedin"} />
               </a>
             ))}
@@ -87,7 +86,8 @@ export function SiteFooter() {
 
         <div className="grid grid-cols-2 gap-8 md:grid-cols-3 lg:col-span-2">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-slate-400">Site</p>
+            {/* --- FIX: Changed text-slate-400 to text-slate-500 --- */}
+            <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Site</p>
             <ul className="mt-6 space-y-3 text-sm">
               {SITE_LINKS.map((item) => (
                 <li key={item.href}>
@@ -100,7 +100,8 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-slate-400">Legal</p>
+            {/* --- FIX: Changed text-slate-400 to text-slate-500 --- */}
+            <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Legal</p>
             <ul className="mt-6 space-y-3 text-sm">
               {LEGAL_LINKS.map((item) => (
                 <li key={item.href}>
@@ -113,7 +114,8 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-slate-400">Categories</p>
+            {/* --- FIX: Changed text-slate-400 to text-slate-500 --- */}
+            <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Categories</p>
             <ul className="mt-6 space-y-3 text-sm">
               {CATEGORY_LINKS.map((item) => (
                 <li key={item.href}>
@@ -129,7 +131,8 @@ export function SiteFooter() {
 
       <div className="border-t border-slate-200 bg-slate-100/50 py-6">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <p className="text-center text-[11px] font-medium tracking-wide text-slate-500 uppercase">
+          {/* --- FIX: Changed text-slate-500 to text-slate-600 --- */}
+          <p className="text-center text-[11px] font-medium tracking-wide text-slate-600 uppercase">
             © {new Date().getFullYear()} <span className="text-slate-900 font-bold">{SITE_NAME}</span> · {SITE_DOMAIN}. All rights reserved.
           </p>
         </div>
