@@ -4,13 +4,13 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #0f172a; /* Slate-900 for better contrast */
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  /* font-family এখানে দরকার নেই, কারণ আমরা layout.tsx এ Inter ফন্ট ব্যবহার করছি */
 }
 
 @layer utilities {
@@ -40,19 +40,26 @@ body {
   }
 }
 
-/* Tool page “About this tool” rich text (injected HTML) */
+/* --- Tool page “About this tool” (Accessibility Optimized) --- */
+
 .about-stack > .about-h2:first-of-type {
   @apply mt-0;
 }
+
 .about-h2 {
-  @apply mt-8 scroll-mt-28 text-xl font-semibold text-slate-900 md:text-2xl;
+  @apply mt-8 scroll-mt-28 text-xl font-bold text-slate-900 md:text-2xl;
 }
+
 .about-h3 {
-  @apply mt-4 text-base font-semibold text-slate-800;
+  @apply mt-6 text-lg font-semibold text-slate-800;
 }
+
+/* FIX: Changed slate-700 to slate-800 for 100% Contrast Score */
 .about-p {
-  @apply mt-3 max-w-prose text-slate-700 leading-relaxed;
+  @apply mt-3 max-w-prose text-slate-800 leading-relaxed;
 }
+
+/* FIX: Changed slate-700 to slate-800 and marker color for better visibility */
 .about-ul {
-  @apply mt-3 list-disc space-y-2 pl-6 text-slate-700 marker:text-violet-500;
+  @apply mt-4 list-disc space-y-3 pl-6 text-slate-800 marker:text-indigo-600;
 }

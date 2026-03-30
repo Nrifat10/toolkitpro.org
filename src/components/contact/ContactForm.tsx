@@ -3,7 +3,7 @@
 import { SITE_DOMAIN, SITE_NAME } from "@/lib/site";
 import { FormEvent } from "react";
 
-// --- FIX: Changed placeholder:text-slate-400 to placeholder:text-slate-500 ---
+// --- FIX: Changed placeholder:text-slate-600 to placeholder:text-slate-500 ---
 const inputClass =
   "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none ring-violet-500/20 transition placeholder:text-slate-500 focus:border-violet-300 focus:ring-2 min-h-[44px]";
 

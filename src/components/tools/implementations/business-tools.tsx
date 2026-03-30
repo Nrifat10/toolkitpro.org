@@ -158,7 +158,7 @@ function BusinessDocBuilder({ kind }: { kind: DocKind }) {
         </div>
         <div className="mt-6 grid gap-6 sm:grid-cols-2">
           <div>
-            <p className="text-xs font-bold uppercase text-slate-400">Bill to</p>
+            <p className="text-xs font-bold uppercase text-slate-600">Bill to</p>
             <p className="font-medium">{client}</p>
             <pre className="whitespace-pre-wrap text-sm text-slate-600">{clientAddr}</pre>
           </div>

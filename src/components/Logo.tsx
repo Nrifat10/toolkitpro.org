@@ -25,8 +25,9 @@ export default function Logo() {
         <span className="text-xl font-extrabold tracking-tight text-slate-900 leading-none">
           Toolkit<span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">Pro</span>
         </span>
-        {/* --- FIX: Changed text-slate-400 to text-slate-600 for Accessibility Score --- */}
-        <span className="text-[9px] font-bold uppercase tracking-[0.15em] text-slate-600 mt-0.5">
+        
+        {/* --- FIX: Using text-slate-700 for 100% WCAG AA contrast at small 9px size --- */}
+        <span className="text-[9px] font-bold uppercase tracking-[0.15em] text-slate-700 mt-0.5">
           Master Utility Hub
         </span>
       </div>

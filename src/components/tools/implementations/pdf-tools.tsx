@@ -177,10 +177,10 @@ export function PdfInvoiceAppend() {
         {/* Cover uploader */}
         <div>
           <label className="block text-xs font-bold text-slate-600 mb-1.5">
-            Cover PDF <span className="text-slate-400 font-normal">(appears first)</span>
+            Cover PDF <span className="text-slate-600 font-normal">(appears first)</span>
           </label>
           <label className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 cursor-pointer transition-all">
-            <FilePlus2 className="h-4 w-4 text-slate-400 shrink-0" />
+            <FilePlus2 className="h-4 w-4 text-slate-600 shrink-0" />
             <span className="text-sm text-slate-500 truncate">
               {coverName || "Click to choose cover PDF…"}
             </span>
@@ -202,10 +202,10 @@ export function PdfInvoiceAppend() {
         {/* Body uploader */}
         <div>
           <label className="block text-xs font-bold text-slate-600 mb-1.5">
-            Main PDF <span className="text-slate-400 font-normal">(appears after cover)</span>
+            Main PDF <span className="text-slate-600 font-normal">(appears after cover)</span>
           </label>
           <label className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 cursor-pointer transition-all">
-            <FileText className="h-4 w-4 text-slate-400 shrink-0" />
+            <FileText className="h-4 w-4 text-slate-600 shrink-0" />
             <span className="text-sm text-slate-500 truncate">
               {bodyName || "Click to choose main PDF…"}
             </span>
@@ -628,7 +628,7 @@ export function PdfMetadataViewer() {
         <div className="w-full max-w-3xl mx-auto grid grid-cols-2 gap-3">
           {Object.entries(meta).map(([key, val]) => (
             <div key={key} className="bg-slate-50 border border-slate-100 rounded-2xl px-4 py-3">
-              <p className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">{key}</p>
+              <p className="text-[10px] font-extrabold uppercase tracking-widest text-slate-600">{key}</p>
               <p className="text-sm font-semibold text-slate-800 mt-0.5 truncate">{String(val)}</p>
             </div>
           ))}
@@ -866,7 +866,7 @@ export function HtmlToPdf() {
           </div>
           <div className="p-7 space-y-4">
             <div>
-              <label className="block text-[10px] font-extrabold text-slate-400 uppercase tracking-[.12em] mb-2">
+              <label className="block text-[10px] font-extrabold text-slate-600 uppercase tracking-[.12em] mb-2">
                 HTML Content
               </label>
               <textarea
@@ -876,7 +876,7 @@ export function HtmlToPdf() {
                 className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 font-mono text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-300 resize-y transition"
                 placeholder="<h1>Your heading</h1><p>Your content…</p>"
               />
-              <p className="text-[11px] text-slate-400 mt-1.5">
+              <p className="text-[11px] text-slate-600 mt-1.5">
                 Use simple HTML tags. Complex CSS/JS may render differently.
               </p>
             </div>
@@ -1102,7 +1102,7 @@ export function ComparePdfText() {
                 <div key={label}>
                   <p className="text-xs font-bold text-slate-600 mb-1.5">PDF {label}</p>
                   <label className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 cursor-pointer transition-all">
-                    <FileText className="h-4 w-4 text-slate-400 shrink-0" />
+                    <FileText className="h-4 w-4 text-slate-600 shrink-0" />
                     <span className="text-sm text-slate-500 truncate">
                       {file?.name || `Choose PDF ${label}…`}
                     </span>
@@ -1196,10 +1196,10 @@ export function SignPdfStamp() {
     >
       <div>
         <label className="block text-xs font-bold text-slate-600 mb-1.5">
-          Signature image <span className="text-slate-400 font-normal">(PNG or JPG)</span>
+          Signature image <span className="text-slate-600 font-normal">(PNG or JPG)</span>
         </label>
         <label className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 cursor-pointer transition-all">
-          <ImageIcon className="h-4 w-4 text-slate-400 shrink-0" />
+          <ImageIcon className="h-4 w-4 text-slate-600 shrink-0" />
           <span className="text-sm text-slate-500 truncate">
             {sigFile?.name || "Click to choose signature image…"}
           </span>
@@ -1264,7 +1264,7 @@ export function PdfThumbnailPreview() {
         className={`w-full max-w-3xl mx-auto rounded-2xl border border-slate-200 bg-white shadow-sm transition-all ${previewDone ? "block" : "hidden"}`}
       />
       {previewDone && (
-        <p className="text-center text-xs text-slate-400">
+        <p className="text-center text-xs text-slate-600">
           Page 1 of {pageCount} — {pageCount > 1 ? `${pageCount - 1} more page${pageCount > 2 ? "s" : ""}` : "single page PDF"}
         </p>
       )}

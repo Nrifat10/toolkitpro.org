@@ -67,7 +67,7 @@ export default function AboutPage() {
           <br />
           Contact us at <a href="mailto:hello@toolkitpro.org" className="font-semibold text-blue-600 hover:underline">hello@toolkitpro.org</a>
         </p>
-        <p className="mt-4 text-sm text-slate-400">
+        <p className="mt-4 text-sm text-slate-600">
           Primary domain:{" "}
           <a className="font-medium text-indigo-600 underline" href={SITE_URL}>
             {SITE_URL}

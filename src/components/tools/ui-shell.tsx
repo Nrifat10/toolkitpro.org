@@ -164,7 +164,7 @@ export function ToolSurface({
 
       {/* Trust bar — good for user trust & AdSense policy compliance */}
       <p
-        className="mt-3 text-center text-[11px] text-slate-400 flex items-center justify-center gap-1.5 flex-wrap"
+        className="mt-3 text-center text-[11px] text-slate-600 flex items-center justify-center gap-1.5 flex-wrap"
         style={{ fontFamily: "'DM Sans', sans-serif" }}
       >
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-slate-300">

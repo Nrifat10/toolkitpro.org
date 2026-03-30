@@ -88,7 +88,7 @@ export default function ReleaseNotesPage() {
                     }`}>
                       v{release.version}
                     </span>
-                    <time className="text-sm font-semibold text-slate-400" dateTime={release.date}>
+                    <time className="text-sm font-semibold text-slate-600" dateTime={release.date}>
                       {release.date}
                     </time>
                   </div>

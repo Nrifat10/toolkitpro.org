@@ -68,7 +68,7 @@ export function SiteFooter() {
             {line2}
           </p>
           
-          <div className="mt-5 flex items-center gap-3 text-slate-400">
+          <div className="mt-5 flex items-center gap-3 text-slate-600">
             {SOCIAL_LINKS.map((s) => (
               <a
                 key={s.href}
@@ -86,7 +86,7 @@ export function SiteFooter() {
 
         <div className="grid grid-cols-2 gap-8 md:grid-cols-3 lg:col-span-2">
           <div>
-            {/* --- FIX: Changed text-slate-400 to text-slate-500 --- */}
+            {/* --- FIX: Changed text-slate-600 to text-slate-500 --- */}
             <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Site</p>
             <ul className="mt-6 space-y-3 text-sm">
               {SITE_LINKS.map((item) => (
@@ -100,7 +100,7 @@ export function SiteFooter() {
           </div>
 
           <div>
-            {/* --- FIX: Changed text-slate-400 to text-slate-500 --- */}
+            {/* --- FIX: Changed text-slate-600 to text-slate-500 --- */}
             <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Legal</p>
             <ul className="mt-6 space-y-3 text-sm">
               {LEGAL_LINKS.map((item) => (
@@ -114,7 +114,7 @@ export function SiteFooter() {
           </div>
 
           <div>
-            {/* --- FIX: Changed text-slate-400 to text-slate-500 --- */}
+            {/* --- FIX: Changed text-slate-600 to text-slate-500 --- */}
             <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Categories</p>
             <ul className="mt-6 space-y-3 text-sm">
               {CATEGORY_LINKS.map((item) => (
