@@ -105,12 +105,12 @@ export function SiteHeader() {
             </Link>
           ))}
           
-          {/* --- Ko-fi Support Button (No JS, SEO Safe) --- */}
+          {/* --- FIX: Updated Ko-fi Support Button Contrast for 100% Accessibility --- */}
           <a
             href="https://ko-fi.com/toolkitpro_org"
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-[#FF5E5B] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#ff4a47] hover:shadow-md md:ml-2 md:mt-0"
+            className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-red-700 hover:shadow-md md:ml-2 md:mt-0"
             onClick={() => setOpen(false)}
           >
             ☕ Support

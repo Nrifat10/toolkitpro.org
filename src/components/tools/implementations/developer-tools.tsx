@@ -42,7 +42,7 @@ export function JsonMinifier() {
     <ToolSurface title="JSON minify">
       <textarea value={inTxt} onChange={(e) => setInTxt(e.target.value)} rows={6} className="w-full rounded-xl border font-mono text-sm" />
       <PrimaryButton onClick={go} className="mt-3">Minify</PrimaryButton>
-      <textarea readOnly value={out} rows={3} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" />
+      <textarea readOnly value={out} rows={3} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" aria-label="Output result" />
     </ToolSurface>
   );
 }
@@ -65,7 +65,7 @@ export function XmlFormatter() {
     <ToolSurface title="XML serialize">
       <textarea value={inTxt} onChange={(e) => setInTxt(e.target.value)} rows={6} className="w-full rounded-xl border font-mono text-sm" />
       <PrimaryButton onClick={go} className="mt-3">Normalize</PrimaryButton>
-      <textarea readOnly value={out} rows={6} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" />
+      <textarea readOnly value={out} rows={6} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" aria-label="Output result" />
     </ToolSurface>
   );
 }
@@ -84,7 +84,7 @@ export function YamlToJson() {
     <ToolSurface title="YAML → JSON">
       <textarea value={inTxt} onChange={(e) => setInTxt(e.target.value)} rows={8} className="w-full rounded-xl border font-mono text-sm" />
       <PrimaryButton onClick={go} className="mt-3">Convert</PrimaryButton>
-      <textarea readOnly value={out} rows={8} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" />
+      <textarea readOnly value={out} rows={8} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" aria-label="Output result" />
     </ToolSurface>
   );
 }
@@ -103,7 +103,7 @@ export function TomlToJson() {
     <ToolSurface title="TOML → JSON">
       <textarea value={inTxt} onChange={(e) => setInTxt(e.target.value)} rows={8} className="w-full rounded-xl border font-mono text-sm" />
       <PrimaryButton onClick={go} className="mt-3">Convert</PrimaryButton>
-      <textarea readOnly value={out} rows={8} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" />
+      <textarea readOnly value={out} rows={8} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" aria-label="Output result" />
     </ToolSurface>
   );
 }
@@ -114,7 +114,7 @@ export function CssMinifier() {
   return (
     <ToolSurface title="CSS minify (safe-ish)">
       <textarea value={inTxt} onChange={(e) => setInTxt(e.target.value)} rows={6} className="w-full rounded-xl border font-mono text-sm" />
-      <textarea readOnly value={out} rows={3} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" />
+      <textarea readOnly value={out} rows={3} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" aria-label="Output result" />
     </ToolSurface>
   );
 }
@@ -139,7 +139,7 @@ export function Base64Encoder() {
       </div>
       <textarea value={t} onChange={(e) => setT(e.target.value)} rows={4} className="mt-3 w-full rounded-xl border font-mono text-sm" />
       <PrimaryButton onClick={go} className="mt-3">Run</PrimaryButton>
-      <textarea readOnly value={out} rows={4} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" />
+      <textarea readOnly value={out} rows={4} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" aria-label="Output result" />
     </ToolSurface>
   );
 }
@@ -159,7 +159,7 @@ export function UrlEncoder() {
       </div>
       <textarea value={t} onChange={(e) => setT(e.target.value)} rows={3} className="mt-3 w-full rounded-xl border font-mono text-sm" />
       <PrimaryButton onClick={go} className="mt-3">Run</PrimaryButton>
-      <textarea readOnly value={out} rows={2} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" />
+      <textarea readOnly value={out} rows={2} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" aria-label="Output result" />
     </ToolSurface>
   );
 }
@@ -176,7 +176,7 @@ export function HtmlEncoder() {
     <ToolSurface title="HTML escape">
       <textarea value={t} onChange={(e) => setT(e.target.value)} rows={4} className="w-full rounded-xl border font-mono text-sm" />
       <PrimaryButton onClick={go} className="mt-3">Escape</PrimaryButton>
-      <textarea readOnly value={out} rows={3} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" />
+      <textarea readOnly value={out} rows={3} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" aria-label="Output result" />
     </ToolSurface>
   );
 }
@@ -216,7 +216,7 @@ export function UuidGenerator() {
         <input type="number" min={1} max={50} value={n} onChange={(e) => setN(+e.target.value)} className="w-full rounded-xl border px-3 py-2" />
       </Field>
       <PrimaryButton onClick={go} className="mt-3">Generate</PrimaryButton>
-      <textarea readOnly value={out} rows={6} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" />
+      <textarea readOnly value={out} rows={6} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" aria-label="Output result" />
     </ToolSurface>
   );
 }

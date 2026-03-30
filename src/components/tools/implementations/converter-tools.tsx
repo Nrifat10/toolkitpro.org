@@ -177,7 +177,7 @@ export function JsonToCsv() {
     <ToolSurface title="JSON → CSV">
       <textarea value={t} onChange={(e) => setT(e.target.value)} rows={6} className="w-full rounded border font-mono text-xs" />
       <button type="button" onClick={go} className="mt-2 rounded-lg bg-violet-600 px-4 py-2 text-sm text-white">Convert</button>
-      <textarea readOnly value={out} rows={6} className="mt-3 w-full rounded border bg-slate-50 font-mono text-xs" />
+      <textarea readOnly value={out} rows={6} className="mt-3 w-full rounded border bg-slate-50 font-mono text-xs" aria-label="Output result" />
     </ToolSurface>
   );
 }
@@ -210,7 +210,7 @@ export function CsvToJson() {
     <ToolSurface title="CSV → JSON (simple)">
       <textarea value={t} onChange={(e) => setT(e.target.value)} rows={6} className="w-full rounded border font-mono text-xs" />
       <button type="button" onClick={go} className="mt-2 rounded-lg bg-violet-600 px-4 py-2 text-sm text-white">Convert</button>
-      <textarea readOnly value={out} rows={8} className="mt-3 w-full rounded border bg-slate-50 font-mono text-xs" />
+      <textarea readOnly value={out} rows={8} className="mt-3 w-full rounded border bg-slate-50 font-mono text-xs" aria-label="Output result" />
     </ToolSurface>
   );
 }

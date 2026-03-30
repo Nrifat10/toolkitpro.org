@@ -15,7 +15,7 @@ export function MetaTagGenerator() {
     <ToolSurface title="Core meta">
       <Field label="Title"><input value={title} onChange={(e) => setTitle(e.target.value)} className="w-full rounded-xl border px-3 py-2 text-sm" /></Field>
       <Field label="Description"><textarea value={desc} onChange={(e) => setDesc(e.target.value)} rows={3} className="mt-2 w-full rounded-xl border px-3 py-2 text-sm" /></Field>
-      <textarea readOnly value={out} rows={5} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" />
+      <textarea readOnly value={out} rows={5} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" aria-label="Output result" />
     </ToolSurface>
   );
 }
@@ -34,7 +34,7 @@ export function OpenGraphGenerator() {
       <Field label="og:title"><input value={t} onChange={(e) => setT(e.target.value)} className="w-full rounded-xl border px-3 py-2 text-sm" /></Field>
       <Field label="og:url"><input value={u} onChange={(e) => setU(e.target.value)} className="mt-2 w-full rounded-xl border px-3 py-2 text-sm" /></Field>
       <Field label="og:image"><input value={img} onChange={(e) => setImg(e.target.value)} className="mt-2 w-full rounded-xl border px-3 py-2 text-sm" /></Field>
-      <textarea readOnly value={out} rows={6} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" />
+      <textarea readOnly value={out} rows={6} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" aria-label="Output result" />
     </ToolSurface>
   );
 }
@@ -104,7 +104,7 @@ export function RobotsTxtGenerator() {
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={allowAll} onChange={(e) => setAllowAll(e.target.checked)} /> Allow all crawlers
       </label>
-      <textarea readOnly value={out} rows={5} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" />
+      <textarea readOnly value={out} rows={5} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" aria-label="Output result" />
     </ToolSurface>
   );
 }
@@ -125,7 +125,7 @@ export function XmlSitemapGenerator() {
   return (
     <ToolSurface title="XML sitemap">
       <textarea value={urls} onChange={(e) => setUrls(e.target.value)} rows={6} className="w-full rounded-xl border font-mono text-xs" />
-      <textarea readOnly value={out} rows={10} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" />
+      <textarea readOnly value={out} rows={10} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" aria-label="Output result" />
     </ToolSurface>
   );
 }
@@ -147,7 +147,7 @@ export function SchemaJsonldFaq() {
     <ToolSurface title="FAQ JSON-LD">
       <p className="mb-2 text-xs text-slate-500">Lines: question|answer</p>
       <textarea value={rows} onChange={(e) => setRows(e.target.value)} rows={5} className="w-full rounded-xl border font-mono text-xs" />
-      <textarea readOnly value={out} rows={12} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" />
+      <textarea readOnly value={out} rows={12} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" aria-label="Output result" />
     </ToolSurface>
   );
 }
@@ -207,7 +207,7 @@ export function CanonicalTagGenerator() {
   return (
     <ToolSurface title="Canonical">
       <input value={u} onChange={(e) => setU(e.target.value)} className="w-full rounded-xl border px-3 py-2 font-mono text-sm" />
-      <textarea readOnly value={`<link rel="canonical" href="${escapeHtml(u)}" />`} rows={2} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" />
+      <textarea readOnly value={`<link rel="canonical" href="${escapeHtml(u)}" />`} rows={2} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" aria-label="Output result" />
     </ToolSurface>
   );
 }
@@ -218,7 +218,7 @@ export function HreflangGenerator() {
   return (
     <ToolSurface title="Hreflang (starter)">
       <input value={path} onChange={(e) => setPath(e.target.value)} className="w-full rounded-xl border px-3 py-2" placeholder="/path" />
-      <textarea readOnly value={out} rows={4} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" />
+      <textarea readOnly value={out} rows={4} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" aria-label="Output result" />
       <p className="mt-2 text-xs text-slate-500">Replace domains and pairs with your real localization strategy.</p>
     </ToolSurface>
   );
@@ -234,7 +234,7 @@ export function TwitterCardGenerator() {
       <Field label="Title"><input value={title} onChange={(e) => setTitle(e.target.value)} className="w-full rounded-xl border px-3 py-2" /></Field>
       <Field label="Description"><input value={desc} onChange={(e) => setDesc(e.target.value)} className="mt-2 w-full rounded-xl border px-3 py-2" /></Field>
       <Field label="Image URL"><input value={img} onChange={(e) => setImg(e.target.value)} className="mt-2 w-full rounded-xl border px-3 py-2" /></Field>
-      <textarea readOnly value={out} rows={6} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" />
+      <textarea readOnly value={out} rows={6} className="mt-3 w-full rounded-xl border bg-slate-50 font-mono text-xs" aria-label="Output result" />
     </ToolSurface>
   );
 }
