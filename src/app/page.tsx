@@ -7,7 +7,35 @@ import {
   getToolsByCategory,
 } from "@/data/tools";
 import { CATEGORIES } from "@/lib/categories";
-import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
+import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
+
+// --- ১. সোশ্যাল মিডিয়া প্রিভিউ (OG) এবং এসইও মেটাডাটা ---
+export const metadata = {
+  title: `${SITE_NAME} — ${SITE_TAGLINE}`,
+  description: "Free online PDF, image, SEO, developer, text, calculator, and business tools — fast, private, and built for organic search.",
+  openGraph: {
+    title: `${SITE_NAME} — Your Ultimate Tool Hub`,
+    description: `Access ${ALL_TOOLS.length}+ free online tools for PDF, Image, SEO, and more. Fast, secure, and no sign-up required.`,
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    images: [
+      {
+        url: `${SITE_URL}/opengraph-image.png`, // নিশ্চিত করো public ফোল্ডারে এই ছবিটি আছে
+        width: 1200,
+        height: 630,
+        alt: `${SITE_NAME} Homepage Preview`,
+      },
+    ],
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${SITE_NAME} — Master Utility Hub`,
+    description: SITE_TAGLINE,
+    images: [`${SITE_URL}/opengraph-image.png`],
+  },
+};
 
 export default function HomePage() {
   const popular = getPopularTools();
@@ -17,6 +45,7 @@ export default function HomePage() {
     <div className="bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-sky-50 via-white to-violet-50/60">
       <section className="mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 sm:pt-16 md:pt-20">
         <div className="mx-auto max-w-3xl text-center">
+          {/* SEO Friendly Domain Badge */}
           <p className="text-sm font-medium uppercase tracking-[0.2em] text-sky-600">toolkitpro.org</p>
           <h1 className="mt-4 text-balance text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
             The calm, fast utility hub for everyday work
@@ -51,7 +80,7 @@ export default function HomePage() {
         />
       ))}
 
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 border-t border-slate-200/80">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 className="text-2xl font-bold text-slate-900">All tools</h2>

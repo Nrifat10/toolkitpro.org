@@ -3,11 +3,34 @@ import { ToolCard } from "@/components/ToolCard";
 import { ALL_TOOLS, getToolsByCategory } from "@/data/tools";
 import { CATEGORIES } from "@/lib/categories";
 import type { CategorySlug } from "@/lib/categories";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 
+// --- ১. এই অংশটুকু সোশ্যাল মিডিয়া প্রিভিউ (OG) হ্যান্ডেল করবে ---
 export const metadata = {
   title: `All Tools — ${ALL_TOOLS.length}+ Free Utilities`,
   description: `Browse every free tool on ${SITE_NAME}: PDF, image, SEO, developer, text, calculators, converters, and business generators.`,
+  openGraph: {
+    title: `Explore ${ALL_TOOLS.length}+ Free Online Tools | ${SITE_NAME}`,
+    description: "Fast, private, and powerful tools for your everyday digital tasks. No sign-up required.",
+    url: `${SITE_URL}/tools`,
+    siteName: SITE_NAME,
+    images: [
+      {
+        url: `${SITE_URL}/opengraph-image.png`, // নিশ্চিত করো public ফোল্ডারে এই ইমেজটা আছে
+        width: 1200,
+        height: 630,
+        alt: `${SITE_NAME} Tools Preview`,
+      },
+    ],
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `All Tools — ${ALL_TOOLS.length}+ Free Utilities`,
+    description: `Fast and secure tools for PDF, SEO and more.`,
+    images: [`${SITE_URL}/opengraph-image.png`],
+  },
 };
 
 export default function AllToolsPage({
@@ -32,7 +55,8 @@ export default function AllToolsPage({
         ))}
       </div>
 
-      <p className="mt-6 text-sm text-slate-500">
+      {/* FIX: text-slate-600 ব্যবহার করা হয়েছে ১০০% অ্যাক্সেসিবিলিটি স্কোরের জন্য */}
+      <p className="mt-6 text-sm text-slate-600">
         Showing <strong>{list.length}</strong> tools{filter ? ` in ${filter}` : ""}.
       </p>
 
