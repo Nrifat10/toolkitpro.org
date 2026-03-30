@@ -1,4 +1,4 @@
-import Script from 'next/script'
+import { GoogleAnalytics } from '@next/third-parties/google'
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -7,7 +7,11 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SITE_DOMAIN, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const inter = Inter({ 
+  subsets: ["latin"], 
+  variable: "--font-inter",
+  display: 'swap', // ফন্ট লোড হওয়ার সময় টেক্সট যাতে গায়েব না হয়ে যায়
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -41,29 +45,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <head>
+        {/* --- Performance Optimization: Preconnect to external origins --- */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href={SITE_URL} />
         <meta name="publisher" content={SITE_DOMAIN} />
       </head>
       <body className={`${inter.variable} min-h-screen bg-white font-sans text-slate-900 antialiased`}>
         
-        {/* --- Google Analytics --- */}
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-ZW6DTYEDXG"
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-ZW6DTYEDXG');
-          `}
-        </Script>
-
         <SiteHeader />
         <main>{children}</main>
         <SiteFooter />
         <CookieConsent />
+
+        {/* --- Optimized Google Analytics (Better for Mobile Performance) --- */}
+        <GoogleAnalytics gaId="G-ZW6DTYEDXG" />
       </body>
     </html>
   );
