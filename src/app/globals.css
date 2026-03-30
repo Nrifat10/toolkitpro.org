@@ -4,13 +4,13 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #0f172a; /* Slate-900 for better contrast */
+  --foreground: #0f172a; /* Updated for better contrast */
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  /* font-family এখানে দরকার নেই, কারণ আমরা layout.tsx এ Inter ফন্ট ব্যবহার করছি */
+  /* font-family রিমুভ করা হয়েছে কারণ layout.tsx থেকে Inter ফন্ট আসছে */
 }
 
 @layer utilities {
@@ -40,26 +40,21 @@ body {
   }
 }
 
-/* --- Tool page “About this tool” (Accessibility Optimized) --- */
-
+/* Tool page “About this tool” rich text (injected HTML) */
 .about-stack > .about-h2:first-of-type {
   @apply mt-0;
 }
-
 .about-h2 {
   @apply mt-8 scroll-mt-28 text-xl font-bold text-slate-900 md:text-2xl;
 }
-
 .about-h3 {
   @apply mt-6 text-lg font-semibold text-slate-800;
 }
 
-/* FIX: Changed slate-700 to slate-800 for 100% Contrast Score */
+/* --- FIX: Updated slate-700 to slate-800 for 100% Accessibility Score --- */
 .about-p {
   @apply mt-3 max-w-prose text-slate-800 leading-relaxed;
 }
-
-/* FIX: Changed slate-700 to slate-800 and marker color for better visibility */
 .about-ul {
   @apply mt-4 list-disc space-y-3 pl-6 text-slate-800 marker:text-indigo-600;
 }
