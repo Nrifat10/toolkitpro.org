@@ -1,3 +1,4 @@
+import Script from 'next/script'
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -44,6 +45,23 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <meta name="publisher" content={SITE_DOMAIN} />
       </head>
       <body className={`${inter.variable} min-h-screen bg-white font-sans text-slate-900 antialiased`}>
+        
+        {/* --- Google Analytics Start --- */}
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-ZW6DTYEDXG"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+
+            gtag('config', 'G-ZW6DTYEDXG');
+          `}
+        </Script>
+        {/* --- Google Analytics End --- */}
+
         <SiteHeader />
         <main>{children}</main>
         <SiteFooter />
