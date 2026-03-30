@@ -20,7 +20,7 @@ export const metadata = {
     siteName: SITE_NAME,
     images: [
       {
-        url: `${SITE_URL}/opengraph-image.png`, // নিশ্চিত করো public ফোল্ডারে এই ছবিটি আছে
+        url: `${SITE_URL}/opengraph-image.jpg`, // নিশ্চিত করো public ফোল্ডারে এই ছবিটি আছে
         width: 1200,
         height: 630,
         alt: `${SITE_NAME} Homepage Preview`,
