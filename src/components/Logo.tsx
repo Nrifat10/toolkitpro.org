@@ -2,7 +2,7 @@ import React from 'react';
 
 export default function Logo() {
   return (
-    <div className="flex items-center gap-2 group cursor-pointer">
+    <div className="flex items-center gap-2 group cursor-pointer" aria-label="ToolkitPro Logo">
       {/* Icon: Gradient Box with a Tool Icon */}
       <div className="relative flex items-center justify-center w-9 h-9 overflow-hidden rounded-lg bg-gradient-to-br from-blue-600 to-indigo-700 shadow-md group-hover:shadow-indigo-500/30 transition-all duration-300">
         <svg 
@@ -22,10 +22,11 @@ export default function Logo() {
 
       {/* Text: Bold Brand Name */}
       <div className="flex flex-col">
-        <span className="text-xl font-extrabold tracking-tight text-slate-800 leading-none">
+        <span className="text-xl font-extrabold tracking-tight text-slate-900 leading-none">
           Toolkit<span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">Pro</span>
         </span>
-        <span className="text-[9px] font-bold uppercase tracking-[0.15em] text-slate-400 mt-0.5">
+        {/* --- FIX: Changed text-slate-400 to text-slate-600 for Accessibility Score --- */}
+        <span className="text-[9px] font-bold uppercase tracking-[0.15em] text-slate-600 mt-0.5">
           Master Utility Hub
         </span>
       </div>
