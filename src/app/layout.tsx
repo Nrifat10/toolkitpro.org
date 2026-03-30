@@ -56,11 +56,27 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
-
             gtag('config', 'G-ZW6DTYEDXG');
           `}
         </Script>
         {/* --- Google Analytics End --- */}
+
+        {/* --- Ko-fi Floating Widget Start --- */}
+        <Script 
+          src="https://storage.ko-fi.com/cdn/scripts/overlay-widget.js" 
+          strategy="afterInteractive" 
+        />
+        <Script id="kofi-widget" strategy="afterInteractive">
+          {`
+            kofiWidgetOverlay.draw('toolkitpro_org', {
+              'type': 'floating-chat',
+              'floating-chat.donateButton.text': 'Support Me',
+              'floating-chat.donateButton.background-color': '#00b9fe',
+              'floating-chat.donateButton.text-color': '#fff'
+            });
+          `}
+        </Script>
+        {/* --- Ko-fi Floating Widget End --- */}
 
         <SiteHeader />
         <main>{children}</main>
