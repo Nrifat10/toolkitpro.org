@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useMemo, useState } from "react";
 import { CATEGORIES } from "@/lib/categories";
 import { ALL_TOOLS } from "@/data/tools";
-import Logo from "@/components/Logo"; // নতুন লোগো ইম্পোর্ট করলাম
+import Logo from "@/components/Logo";
 
 const NAV = [
   { href: "/", label: "Home" },
@@ -40,7 +40,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 shadow-sm backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         
-        {/* --- Updated Logo Section --- */}
+        {/* --- Logo Section --- */}
         <Link href="/" className="transition-transform active:scale-95">
           <Logo />
         </Link>
@@ -106,6 +106,19 @@ export function SiteHeader() {
               {item.label}
             </Link>
           ))}
+          
+          {/* --- Ko-fi Support Button Start --- */}
+          <a
+            href="https://ko-fi.com/toolkitpro_org"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-[#FF5E5B] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#ff4a47] hover:shadow-md md:ml-2 md:mt-0"
+            onClick={() => setOpen(false)}
+          >
+            ☕ Support
+          </a>
+          {/* --- Ko-fi Support Button End --- */}
+
         </nav>
       </div>
     </header>

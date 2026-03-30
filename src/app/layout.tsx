@@ -46,7 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className={`${inter.variable} min-h-screen bg-white font-sans text-slate-900 antialiased`}>
         
-        {/* --- Google Analytics Start --- */}
+        {/* --- Google Analytics --- */}
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-ZW6DTYEDXG"
           strategy="afterInteractive"
@@ -59,24 +59,27 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             gtag('config', 'G-ZW6DTYEDXG');
           `}
         </Script>
-        {/* --- Google Analytics End --- */}
 
-        {/* --- Ko-fi Floating Widget Start --- */}
-        <Script 
-          src="https://storage.ko-fi.com/cdn/scripts/overlay-widget.js" 
-          strategy="afterInteractive" 
+        {/* --- Ko-fi Floating Widget (Server Component Safe) --- */}
+        <Script
+          src="https://storage.ko-fi.com/cdn/scripts/overlay-widget.js"
+          strategy="afterInteractive"
         />
-        <Script id="kofi-widget" strategy="afterInteractive">
+        <Script id="kofi-widget-init" strategy="afterInteractive">
           {`
-            kofiWidgetOverlay.draw('toolkitpro_org', {
-              'type': 'floating-chat',
-              'floating-chat.donateButton.text': 'Support Me',
-              'floating-chat.donateButton.background-color': '#00b9fe',
-              'floating-chat.donateButton.text-color': '#fff'
-            });
+            var kofiTimer = setInterval(function() {
+              if (typeof kofiWidgetOverlay !== 'undefined') {
+                clearInterval(kofiTimer);
+                kofiWidgetOverlay.draw('toolkitpro_org', {
+                  'type': 'floating-chat',
+                  'floating-chat.donateButton.text': 'TIP',
+                  'floating-chat.donateButton.background-color': '#00b9fe',
+                  'floating-chat.donateButton.text-color': '#fff'
+                });
+              }
+            }, 500);
           `}
         </Script>
-        {/* --- Ko-fi Floating Widget End --- */}
 
         <SiteHeader />
         <main>{children}</main>
