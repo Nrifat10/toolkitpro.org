@@ -1,12 +1,9 @@
 import Link from "next/link";
-import dynamic from "next/dynamic";
+import { ToolCard } from "@/components/ToolCard";
 import { ALL_TOOLS, getToolsByCategory } from "@/data/tools";
 import { CATEGORIES } from "@/lib/categories";
 import type { CategorySlug } from "@/lib/categories";
 import { SITE_NAME } from "@/lib/site";
-
-// --- FIX: Dynamic Import for ToolCard to reduce initial JS payload (Performance 100/100) ---
-const ToolCard = dynamic(() => import("@/components/ToolCard").then((mod) => mod.ToolCard));
 
 export const metadata = {
   title: `All Tools — ${ALL_TOOLS.length}+ Free Utilities`,
@@ -35,8 +32,7 @@ export default function AllToolsPage({
         ))}
       </div>
 
-      {/* --- FIX: Changed text-slate-500 to text-slate-600 for 100% Accessibility --- */}
-      <p className="mt-6 text-sm text-slate-600">
+      <p className="mt-6 text-sm text-slate-500">
         Showing <strong>{list.length}</strong> tools{filter ? ` in ${filter}` : ""}.
       </p>
 
