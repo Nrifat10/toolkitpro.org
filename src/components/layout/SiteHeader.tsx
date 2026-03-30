@@ -40,11 +40,9 @@ export function SiteHeader() {
     <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 shadow-sm backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         
-        {/* --- Logo Section --- */}
         <Link href="/" className="transition-transform active:scale-95">
           <Logo />
         </Link>
-        {/* ---------------------------- */}
 
         <div className="relative order-3 w-full md:order-none md:max-w-md md:flex-1">
           <label htmlFor="tool-search" className="sr-only">
@@ -55,7 +53,7 @@ export function SiteHeader() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search 125+ tools…"
-            className="w-full rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-2.5 text-sm outline-none ring-sky-500/30 transition placeholder:text-slate-400 focus:border-sky-300 focus:bg-white focus:ring-2"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-2.5 text-sm outline-none ring-sky-500/30 transition placeholder:text-slate-500 focus:border-sky-300 focus:bg-white focus:ring-2"
             autoComplete="off"
           />
           {results.length > 0 ? (
@@ -106,19 +104,6 @@ export function SiteHeader() {
               {item.label}
             </Link>
           ))}
-          
-          {/* --- Ko-fi Support Button Start --- */}
-          <a
-            href="https://ko-fi.com/toolkitpro_org"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-[#FF5E5B] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#ff4a47] hover:shadow-md md:ml-2 md:mt-0"
-            onClick={() => setOpen(false)}
-          >
-            ☕ Support
-          </a>
-          {/* --- Ko-fi Support Button End --- */}
-
         </nav>
       </div>
     </header>

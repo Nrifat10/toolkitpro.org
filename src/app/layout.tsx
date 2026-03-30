@@ -60,27 +60,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           `}
         </Script>
 
-        {/* --- Ko-fi Floating Widget (Server Component Safe) --- */}
-        <Script
-          src="https://storage.ko-fi.com/cdn/scripts/overlay-widget.js"
-          strategy="afterInteractive"
-        />
-        <Script id="kofi-widget-init" strategy="afterInteractive">
-          {`
-            var kofiTimer = setInterval(function() {
-              if (typeof kofiWidgetOverlay !== 'undefined') {
-                clearInterval(kofiTimer);
-                kofiWidgetOverlay.draw('toolkitpro_org', {
-                  'type': 'floating-chat',
-                  'floating-chat.donateButton.text': 'TIP',
-                  'floating-chat.donateButton.background-color': '#00b9fe',
-                  'floating-chat.donateButton.text-color': '#fff'
-                });
-              }
-            }, 500);
-          `}
-        </Script>
-
         <SiteHeader />
         <main>{children}</main>
         <SiteFooter />
