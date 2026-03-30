@@ -9,18 +9,19 @@ import {
 import { CATEGORIES } from "@/lib/categories";
 import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 
-// --- ১. সোশ্যাল মিডিয়া প্রিভিউ (OG) এবং এসইও মেটাডাটা ---
+// --- ১. সোশ্যাল মিডিয়া প্রিভিউ (OG) এবং ডাইনামিক ডোমেইন ফিক্স ---
 export const metadata = {
+  metadataBase: new URL(SITE_URL), // এটি সব ভার্সনের (bare domain/https) জন্য ইমেজ ফিক্স করবে
   title: `${SITE_NAME} — ${SITE_TAGLINE}`,
   description: "Free online PDF, image, SEO, developer, text, calculator, and business tools — fast, private, and built for organic search.",
   openGraph: {
     title: `${SITE_NAME} — Your Ultimate Tool Hub`,
     description: `Access ${ALL_TOOLS.length}+ free online tools for PDF, Image, SEO, and more. Fast, secure, and no sign-up required.`,
-    url: SITE_URL,
+    url: "/",
     siteName: SITE_NAME,
     images: [
       {
-        url: `${SITE_URL}/opengraph-image.jpg`, // নিশ্চিত করো public ফোল্ডারে এই ছবিটি আছে
+        url: "/opengraph-image.jpg", // public ফোল্ডারে opengraph-image.jpg ফাইলটি নিশ্চিত করো
         width: 1200,
         height: 630,
         alt: `${SITE_NAME} Homepage Preview`,
@@ -33,7 +34,7 @@ export const metadata = {
     card: "summary_large_image",
     title: `${SITE_NAME} — Master Utility Hub`,
     description: SITE_TAGLINE,
-    images: [`${SITE_URL}/opengraph-image.png`],
+    images: ["/opengraph-image.jpg"], // .png বদলে .jpg করে দেওয়া হয়েছে
   },
 };
 

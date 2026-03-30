@@ -5,18 +5,19 @@ import { CATEGORIES } from "@/lib/categories";
 import type { CategorySlug } from "@/lib/categories";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
-// --- ১. এই অংশটুকু সোশ্যাল মিডিয়া প্রিভিউ (OG) হ্যান্ডেল করবে ---
+// --- ১. অল টুলস পেজের জন্য সোশ্যাল মিডিয়া প্রিভিউ এবং ডোমেইন ফিক্স ---
 export const metadata = {
+  metadataBase: new URL(SITE_URL), // bare domain শেয়ারিং ফিক্স করার জন্য
   title: `All Tools — ${ALL_TOOLS.length}+ Free Utilities`,
   description: `Browse every free tool on ${SITE_NAME}: PDF, image, SEO, developer, text, calculators, converters, and business generators.`,
   openGraph: {
     title: `Explore ${ALL_TOOLS.length}+ Free Online Tools | ${SITE_NAME}`,
     description: "Fast, private, and powerful tools for your everyday digital tasks. No sign-up required.",
-    url: `${SITE_URL}/tools`,
+    url: "/tools", // রিলেটিভ পাথ
     siteName: SITE_NAME,
     images: [
       {
-        url: `${SITE_URL}/opengraph-image.jpg`, // নিশ্চিত করো public ফোল্ডারে এই ইমেজটা আছে
+        url: "/opengraph-image.jpg", // .png বদলে .jpg করে দেওয়া হয়েছে
         width: 1200,
         height: 630,
         alt: `${SITE_NAME} Tools Preview`,
@@ -29,7 +30,7 @@ export const metadata = {
     card: "summary_large_image",
     title: `All Tools — ${ALL_TOOLS.length}+ Free Utilities`,
     description: `Fast and secure tools for PDF, SEO and more.`,
-    images: [`${SITE_URL}/opengraph-image.png`],
+    images: ["/opengraph-image.jpg"], // এখানেও .jpg আপডেট করা হয়েছে
   },
 };
 
@@ -55,7 +56,7 @@ export default function AllToolsPage({
         ))}
       </div>
 
-      {/* FIX: text-slate-600 ব্যবহার করা হয়েছে ১০০% অ্যাক্সেসিবিলিটি স্কোরের জন্য */}
+      {/* FIX: text-slate-600 ব্যবহার করা হয়েছে ১০০% অ্যাক্সেসিবিলিটি স্কোরের জন্য */}
       <p className="mt-6 text-sm text-slate-600">
         Showing <strong>{list.length}</strong> tools{filter ? ` in ${filter}` : ""}.
       </p>
