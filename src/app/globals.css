@@ -7,13 +7,6 @@
   --foreground: #171717;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   color: var(--foreground);
   background: var(--background);
@@ -24,4 +17,42 @@ body {
   .text-balance {
     text-wrap: balance;
   }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Tool page “About this tool” rich text (injected HTML) */
+.about-stack > .about-h2:first-of-type {
+  @apply mt-0;
+}
+.about-h2 {
+  @apply mt-8 scroll-mt-28 text-xl font-semibold text-slate-900 md:text-2xl;
+}
+.about-h3 {
+  @apply mt-4 text-base font-semibold text-slate-800;
+}
+.about-p {
+  @apply mt-3 max-w-prose text-slate-700 leading-relaxed;
+}
+.about-ul {
+  @apply mt-3 list-disc space-y-2 pl-6 text-slate-700 marker:text-violet-500;
 }
