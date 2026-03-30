@@ -4,13 +4,13 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #0f172a; /* Updated for better contrast */
+  --foreground: #171717;
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  /* font-family রিমুভ করা হয়েছে কারণ layout.tsx থেকে Inter ফন্ট আসছে */
+  font-family: Arial, Helvetica, sans-serif;
 }
 
 @layer utilities {
@@ -45,16 +45,14 @@ body {
   @apply mt-0;
 }
 .about-h2 {
-  @apply mt-8 scroll-mt-28 text-xl font-bold text-slate-900 md:text-2xl;
+  @apply mt-8 scroll-mt-28 text-xl font-semibold text-slate-900 md:text-2xl;
 }
 .about-h3 {
-  @apply mt-6 text-lg font-semibold text-slate-800;
+  @apply mt-4 text-base font-semibold text-slate-800;
 }
-
-/* --- FIX: Updated slate-700 to slate-800 for 100% Accessibility Score --- */
 .about-p {
-  @apply mt-3 max-w-prose text-slate-800 leading-relaxed;
+  @apply mt-3 max-w-prose text-slate-700 leading-relaxed;
 }
 .about-ul {
-  @apply mt-4 list-disc space-y-3 pl-6 text-slate-800 marker:text-indigo-600;
+  @apply mt-3 list-disc space-y-2 pl-6 text-slate-700 marker:text-violet-500;
 }
