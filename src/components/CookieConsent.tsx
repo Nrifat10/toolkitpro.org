@@ -44,7 +44,7 @@ export function CookieConsent() {
           {SITE_NAME} uses minimal browser storage to remember this choice. AdSense and analytics partners (when enabled)
           may set cookies per their policies.{" "}
           <Link href="/about" className="font-medium text-violet-700 underline">
-            Learn more
+            Learn more about our privacy policy
           </Link>
         </p>
         <div className="flex flex-shrink-0 gap-2">
