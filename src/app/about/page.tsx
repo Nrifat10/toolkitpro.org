@@ -3,9 +3,9 @@ import { SITE_DOMAIN, SITE_NAME, SITE_URL } from "@/lib/site";
 export const metadata = {
   title: `About ${SITE_NAME} - Your Professional Utility Hub`,
   description: `Learn more about ${SITE_NAME} on ${SITE_DOMAIN}: Our mission is to provide fast, secure, and privacy-first digital tools for professionals and creators worldwide.`,
-  // এই অংশটুকু যোগ করা হয়েছে এসইও এরর ফিক্স করার জন্য
+  // এই অংশটুকু একদম পারফেক্টলি ফিক্স করা হয়েছে
   alternates: {
-    canonical: '/about',
+    canonical: `${SITE_URL}/about`,
   },
 };
 

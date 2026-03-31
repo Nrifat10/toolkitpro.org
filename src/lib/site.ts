@@ -6,7 +6,6 @@ export const SITE_TAGLINE =
 
 /** Replace # with real profiles when you launch. */
 export const SOCIAL_LINKS = [
-  { label: "X (Twitter)", href: "https://twitter.com/toolkitpro", icon: "x" as const },
-  { label: "GitHub", href: "https://github.com/toolkitpro", icon: "github" as const },
-  { label: "LinkedIn", href: "https://www.linkedin.com/company/toolkitpro", icon: "linkedin" as const },
+  { label: "X (Twitter)", href: "https://x.com/toolkitpro_org", icon: "x" as const },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/toolkitpro-org", icon: "linkedin" as const },
 ] as const;
