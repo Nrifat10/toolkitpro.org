@@ -1,4 +1,5 @@
-import { GoogleAnalytics } from '@next/third-parties/google'
+import dynamic from "next/dynamic";
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -7,7 +8,12 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SITE_DOMAIN, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 
-// Next.js Google Fonts: Self-hosted and optimized for zero layout shift
+// Lazy load Google Analytics
+const GoogleAnalytics = dynamic(
+  () => import("@next/third-parties/google").then((mod) => mod.GoogleAnalytics),
+  { ssr: false }
+);
+
 const inter = Inter({ 
   subsets: ["latin"], 
   variable: "--font-inter",
@@ -46,7 +52,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <head>
-        {/* --- SEO & Performance: Pre-resolve DNS for faster initial load --- */}
         <link rel="dns-prefetch" href={SITE_URL} />
         <meta name="publisher" content={SITE_DOMAIN} />
       </head>
@@ -57,10 +62,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteFooter />
         <CookieConsent />
 
-        {/* --- FIX: Delaying Analytics to free up the main thread for a 100 Performance Score --- */}
-        {/* Note: Next.js @next/third-parties GoogleAnalytics is optimized by default, 
-            but ensuring it sits at the very end of the body helps prioritize LCP elements */}
-        <GoogleAnalytics gaId="G-ZW6DTYEDXG" />
+        <Suspense fallback={null}>
+          <GoogleAnalytics gaId="G-ZW6DTYEDXG" />
+        </Suspense>
       </body>
     </html>
   );
