@@ -1,5 +1,5 @@
-import dynamic from "next/dynamic";
-import { Suspense } from "react";
+// app/layout.tsx
+import Script from "next/script"; // <-- এটা নতুন অ্যাড হলো
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -8,12 +8,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SITE_DOMAIN, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 
-// Lazy load Google Analytics
-const GoogleAnalytics = dynamic(
-  () => import("@next/third-parties/google").then((mod) => mod.GoogleAnalytics),
-  { ssr: false }
-);
-
+// Next.js Google Fonts: Self-hosted and optimized for zero layout shift
 const inter = Inter({ 
   subsets: ["latin"], 
   variable: "--font-inter",
@@ -52,6 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <head>
+        {/* --- SEO & Performance: Pre-resolve DNS for faster initial load --- */}
         <link rel="dns-prefetch" href={SITE_URL} />
         <meta name="publisher" content={SITE_DOMAIN} />
       </head>
@@ -62,9 +58,23 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteFooter />
         <CookieConsent />
 
-        <Suspense fallback={null}>
-          <GoogleAnalytics gaId="G-ZW6DTYEDXG" />
-        </Suspense>
+        {/* --- PERFORMANCE FIX: Google Analytics Lazy Load --- */}
+        {/* strategy="lazyOnload" ensures it only runs AFTER the site is fully interactive */}
+        <Script
+          strategy="lazyOnload"
+          src={`https://www.googletagmanager.com/gtag/js?id=G-ZW6DTYEDXG`}
+        />
+        <Script id="google-analytics" strategy="lazyOnload">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-ZW6DTYEDXG', {
+              page_path: window.location.pathname,
+            });
+          `}
+        </Script>
+
       </body>
     </html>
   );
