@@ -1,34 +1,47 @@
 import Link from "next/link";
-import { ToolCard } from "@/components/ToolCard";
-import {
-  ALL_TOOLS,
-  getPopularTools,
-  getRecentTools,
-  getToolsByCategory,
-} from "@/data/tools";
+import { ArrowRight, Lock, Smartphone, Zap } from "lucide-react";
+import { ALL_TOOLS, getToolsByCategory } from "@/data/tools";
 import { CATEGORIES } from "@/lib/categories";
 import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
+import { ToolIcon } from "@/components/ToolIcon";
+import {
+  HeroSearch,
+  InteractiveToolExplorer,
+  PersonalQuickBar,
+} from "@/components/home/HomeExplorer";
 
-const jsonLd = {
+const websiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  name: "ToolkitPro",
-  url: "https://toolkitpro.org",
-  description: "125+ free online tools for PDF, SEO, images & more.",
+  name: SITE_NAME,
+  url: SITE_URL,
+  description: SITE_TAGLINE,
   potentialAction: {
     "@type": "SearchAction",
-    target: "https://toolkitpro.org/tools?q={search_term_string}",
+    target: `${SITE_URL}/tools?q={search_term_string}`,
     "query-input": "required name=search_term_string",
   },
 };
 
+const orgJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: SITE_NAME,
+  url: SITE_URL,
+  sameAs: [
+    "https://x.com/toolkitpro_org",
+    "https://www.linkedin.com/company/toolkitpro-org",
+  ],
+};
+
 export const metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "ToolkitPro: 125+ Free PDF, SEO & Web Tools",
-  description: "Free online PDF, image, SEO, developer, text, calculator, and business tools — fast, private, and built for organic search.",
+  title: `${SITE_NAME} — 126+ Free Browser Tools for PDF, Image, SEO & Dev`,
+  description: SITE_TAGLINE,
+  alternates: { canonical: SITE_URL },
   openGraph: {
-    title: `${SITE_NAME} — Your Ultimate Tool Hub`,
-    description: `Access ${ALL_TOOLS.length}+ free online tools for PDF, Image, SEO, and more. Fast, secure, and no sign-up required.`,
+    title: `${SITE_NAME} — Fast, Private Online Tools`,
+    description: `Access ${ALL_TOOLS.length}+ free browser utilities for PDF, Image, SEO, code, calculators, and business docs. Zero uploads, zero sign-up.`,
     url: "/",
     siteName: SITE_NAME,
     images: [
@@ -36,7 +49,7 @@ export const metadata = {
         url: "/opengraph-image.jpg",
         width: 1200,
         height: 630,
-        alt: `${SITE_NAME} Homepage Preview`,
+        alt: `${SITE_NAME} — Free Online Utility Suite`,
       },
     ],
     locale: "en_US",
@@ -44,121 +57,194 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} — Master Utility Hub`,
+    title: `${SITE_NAME} — 126+ Free Browser Tools`,
     description: SITE_TAGLINE,
     images: ["/opengraph-image.jpg"],
   },
 };
 
-export default function HomePage() {
-  const popular = getPopularTools();
-  const recent = getRecentTools(10);
+const PILLARS = [
+  {
+    icon: Lock,
+    title: "Private by architecture",
+    body: "PDF assembly, image compression, hashing, and formatting execute locally inside your browser—your files never touch our servers.",
+  },
+  {
+    icon: Zap,
+    title: "Zero wait, zero sign-up",
+    body: "Skip account walls, watermarks, and bloated desktop installers. Open a tool, drop your input, and download or copy in seconds.",
+  },
+  {
+    icon: Smartphone,
+    title: "Consistent on every screen",
+    body: "Clean, keyboard-friendly workspaces engineered for desktop power users and quick mobile fixes alike.",
+  },
+];
 
+export default function HomePage() {
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
       />
-      <div className="bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-sky-50 via-white to-violet-50/60">
-        <section className="mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 sm:pt-16 md:pt-20">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="text-sm font-medium uppercase tracking-[0.2em] text-sky-600">toolkitpro.org</p>
-            <h1 className="mt-4 text-balance text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
-              The calm, fast utility hub for everyday work
-            </h1>
-            <p className="mx-auto mt-4 max-w-2xl text-pretty text-lg text-slate-600">{SITE_TAGLINE}</p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                href="/tools"
-                className="inline-flex rounded-xl bg-gradient-to-r from-sky-500 to-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-lg transition hover:scale-[1.02] hover:shadow-xl"
-              >
-                Browse all tools
-              </Link>
-              <Link
-                href="/categories/pdf"
-                className="inline-flex rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-800 shadow-sm hover:border-violet-200"
-              >
-                Jump to PDF tools
-              </Link>
-            </div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
+      />
+
+      {/* Hero Section */}
+      <section className="relative border-b border-stone-200/80 bg-gradient-to-b from-white via-stone-50/40 to-background">
+        <div className="mx-auto max-w-5xl px-4 pb-14 pt-12 text-center sm:px-6 sm:pb-18 sm:pt-20">
+          <h1 className="mx-auto max-w-3xl text-balance font-display text-4xl font-extrabold tracking-[-0.035em] text-stone-950 sm:text-5xl lg:text-[56px] lg:leading-[1.08]">
+            Every everyday tool, instant in your browser.
+          </h1>
+          <p className="mx-auto mt-5 max-w-2xl text-pretty text-base leading-relaxed text-stone-600 sm:text-lg">
+            {ALL_TOOLS.length} free utilities for PDFs, images, SEO, code, calculators, converters, and business documents. Fast, local processing with no sign-up.
+          </p>
+
+          <HeroSearch />
+
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-stone-500">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              100% browser-based processing
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
+              {ALL_TOOLS.length} tools across {CATEGORIES.length} categories
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-stone-400" />
+              No watermarks or accounts
+            </span>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <Section title="Popular tools" subtitle="What readers open first on mobile and desktop." tools={popular} />
+      {/* Personal Recent/Favorites Bar (shows once user uses/bookmarks tools) */}
+      <div className="pt-6">
+        <PersonalQuickBar />
+      </div>
 
-        {CATEGORIES.map((cat) => (
-          <Section
-            key={cat.slug}
-            title={cat.label}
-            subtitle={cat.description}
-            tools={getToolsByCategory(cat.slug).slice(0, 8)}
-            seeAllHref={`/categories/${cat.slug}`}
-          />
-        ))}
+      {/* Interactive Workflow Explorer */}
+      <InteractiveToolExplorer />
 
-        <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 border-t border-slate-200/80">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      {/* Category Hubs Overview Grid (Clean visual directory + strong SEO crawl links) */}
+      <section className="border-t border-stone-200/80 bg-white py-16" aria-labelledby="categories-heading">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="max-w-2xl">
+            <h2 id="categories-heading" className="font-display text-2xl font-bold tracking-tight text-stone-950 sm:text-3xl">
+              Eight focused toolboxes
+            </h2>
+            <p className="mt-2 text-sm text-stone-600 sm:text-base">
+              Each hub groups related utilities so you can finish multi-step workflows in one place.
+            </p>
+          </div>
+
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {CATEGORIES.map((cat) => {
+              const catTools = getToolsByCategory(cat.slug);
+              return (
+                <div
+                  key={cat.slug}
+                  className="flex flex-col justify-between rounded-2xl border border-stone-200/90 bg-stone-50/40 p-5 transition hover:border-stone-300 hover:bg-white hover:shadow-card"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`flex h-10 w-10 items-center justify-center rounded-xl border ${cat.accent.bg} ${cat.accent.text} ${cat.accent.border}`}
+                      >
+                        <ToolIcon name={cat.icon} className="h-5 w-5" />
+                      </span>
+                      <span className="rounded-md bg-white px-2 py-0.5 text-xs font-semibold text-stone-600 ring-1 ring-inset ring-stone-200 tabular-nums">
+                        {catTools.length} tools
+                      </span>
+                    </div>
+
+                    <h3 className="mt-4 font-display text-base font-bold text-stone-950">
+                      <Link href={`/categories/${cat.slug}`} className="hover:text-blue-700">
+                        {cat.label}
+                      </Link>
+                    </h3>
+                    <p className="mt-1.5 text-[13px] leading-relaxed text-stone-600">{cat.description}</p>
+
+                    <ul className="mt-4 space-y-1.5 border-t border-stone-200/70 pt-3.5 text-xs">
+                      {catTools.slice(0, 4).map((t) => (
+                        <li key={t.slug}>
+                          <Link
+                            href={`/tools/${t.slug}`}
+                            className="inline-flex items-center gap-1.5 text-stone-700 transition hover:text-blue-700"
+                          >
+                            <span className={`h-1 w-1 rounded-full ${cat.accent.dot}`} />
+                            {t.name}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <Link
+                    href={`/categories/${cat.slug}`}
+                    className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:text-blue-900"
+                  >
+                    View all {catTools.length} {cat.label}
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Why ToolkitPro — Genuine user-first engineering pillars */}
+      <section className="border-t border-stone-200/80 py-16" aria-labelledby="pillars-heading">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="max-w-2xl">
+            <h2 id="pillars-heading" className="font-display text-2xl font-bold tracking-tight text-stone-950 sm:text-3xl">
+              Built like a desktop utility, delivered on the web
+            </h2>
+            <p className="mt-2 text-sm text-stone-600 sm:text-base">
+              No pop-up paywalls, no file upload queues, and no clutter between you and the result.
+            </p>
+          </div>
+
+          <div className="mt-8 grid gap-6 md:grid-cols-3">
+            {PILLARS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className="rounded-2xl border border-stone-200/90 bg-white p-6 shadow-subtle"
+                >
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-stone-100 text-stone-900">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <h3 className="mt-4 font-display text-base font-bold text-stone-950">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-stone-600">{item.body}</p>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-stone-200 bg-stone-900 px-6 py-6 text-white sm:px-8">
             <div>
-              <h2 className="text-2xl font-bold text-slate-900">All tools</h2>
-              <p className="mt-1 text-slate-600">{ALL_TOOLS.length}+ utilities with matching SEO landing pages.</p>
+              <h3 className="font-display text-lg font-bold">Looking for a specific utility?</h3>
+              <p className="mt-1 text-sm text-stone-300">
+                Browse the complete searchable directory of all {ALL_TOOLS.length} browser tools.
+              </p>
             </div>
-            <Link href="/tools" className="text-sm font-semibold text-violet-700 hover:underline">
-              View grid →
+            <Link
+              href="/tools"
+              className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-stone-950 transition hover:bg-stone-100"
+            >
+              Open All Tools
+              <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {ALL_TOOLS.slice(0, 24).map((t) => (
-              <ToolCard key={t.slug} tool={t} />
-            ))}
-          </div>
-        </section>
-
-        <Section title="Recently added" subtitle="Fresh pages targeting high-intent long-tail queries." tools={recent} />
-
-        <section className="mx-auto max-w-3xl px-4 pb-20 sm:px-6">
-          <h2 className="text-center text-xl font-semibold text-slate-900">Why publishers choose {SITE_NAME}</h2>
-          <ul className="mt-6 space-y-3 text-sm text-slate-600">
-            <li>— Light theme, high contrast, and card-based layouts that keep AdSense placements predictable.</li>
-            <li>— Internal links from every tool to related utilities to reduce orphan pages and boost crawl paths.</li>
-            <li>— Client-side workflows where possible for privacy and Core Web Vitals.</li>
-          </ul>
-        </section>
-      </div>
-    </>
-  );
-}
-
-function Section({
-  title,
-  subtitle,
-  tools,
-  seeAllHref,
-}: {
-  title: string;
-  subtitle: string;
-  tools: typeof ALL_TOOLS;
-  seeAllHref?: string;
-}) {
-  if (!tools.length) return null;
-  return (
-    <section className="mx-auto max-w-7xl border-t border-slate-200/80 px-4 py-12 sm:px-6">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-900">{title}</h2>
-          <p className="mt-1 max-w-2xl text-slate-600">{subtitle}</p>
         </div>
-        {seeAllHref ? (
-          <Link href={seeAllHref} className="text-sm font-semibold text-violet-700 hover:underline">
-            See all →
-          </Link>
-        ) : null}
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {tools.map((t) => (
-          <ToolCard key={t.slug} tool={t} />
-        ))}
-      </div>
-    </section>
+      </section>
+    </>
   );
 }

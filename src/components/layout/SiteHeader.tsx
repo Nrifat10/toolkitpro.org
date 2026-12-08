@@ -2,121 +2,225 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown, Menu, Search, X } from "lucide-react";
 import { CATEGORIES } from "@/lib/categories";
-import { ALL_TOOLS } from "@/data/tools";
+import { ALL_TOOLS, getToolsByCategory } from "@/data/tools";
 import Logo from "@/components/Logo";
+import { ToolIcon } from "@/components/ToolIcon";
+import { CommandPalette } from "./CommandPalette";
 
-const NAV = [
-  { href: "/", label: "Home" },
-  { href: "/tools", label: "All Tools" },
-  ...CATEGORIES.map((c) => ({ href: `/categories/${c.slug}`, label: c.navLabel })),
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
-];
-
-function matchesPath(pathname: string, href: string) {
+function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
   return pathname.startsWith(href);
 }
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const [q, setQ] = useState("");
-  const [open, setOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [catsOpen, setCatsOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const results = useMemo(() => {
-    const s = q.trim().toLowerCase();
-    if (s.length < 2) return [];
-    return ALL_TOOLS.filter(
-      (t) =>
-        t.name.toLowerCase().includes(s) ||
-        t.slug.includes(s) ||
-        t.keywords.some((k) => k.includes(s)),
-    ).slice(0, 8);
-  }, [q]);
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    const onClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setCatsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onClickOutside);
+    return () => document.removeEventListener("mousedown", onClickOutside);
+  }, []);
+
+  useEffect(() => {
+    setMobileOpen(false);
+    setCatsOpen(false);
+  }, [pathname]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 shadow-sm backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        
-        <Link href="/" className="transition-transform active:scale-95">
-          <Logo />
-        </Link>
+    <>
+      <header className="sticky top-0 z-50 border-b border-stone-200/80 bg-white/90 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+          <div className="flex items-center gap-6">
+            <Link href="/" className="shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-lg">
+              <Logo />
+            </Link>
 
-        <div className="relative order-3 w-full md:order-none md:max-w-md md:flex-1">
-          <label htmlFor="tool-search" className="sr-only">
-            Search tools
-          </label>
-          <input
-            id="tool-search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search 125+ tools…"
-            className="w-full rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-2.5 text-sm outline-none ring-sky-500/30 transition placeholder:text-slate-500 focus:border-sky-300 focus:bg-white focus:ring-2"
-            autoComplete="off"
-          />
-          {results.length > 0 ? (
-            <ul className="absolute z-[60] mt-2 max-h-80 w-full overflow-auto rounded-xl border border-slate-200 bg-white py-2 shadow-xl ring-1 ring-black/5">
-              {results.map((t) => (
-                <li key={t.slug}>
-                  <Link
-                    href={`/tools/${t.slug}`}
-                    className="flex px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition-colors"
-                    onClick={() => setQ("")}
-                  >
-                    {t.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : null}
+            <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
+              <Link
+                href="/tools"
+                className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
+                  isActive(pathname, "/tools")
+                    ? "bg-stone-100 text-stone-950"
+                    : "text-stone-600 hover:bg-stone-100/70 hover:text-stone-950"
+                }`}
+              >
+                All Tools
+              </Link>
+
+              <div className="relative" ref={dropdownRef}>
+                <button
+                  type="button"
+                  onClick={() => setCatsOpen((v) => !v)}
+                  aria-expanded={catsOpen}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
+                    pathname.startsWith("/categories") || catsOpen
+                      ? "bg-stone-100 text-stone-950"
+                      : "text-stone-600 hover:bg-stone-100/70 hover:text-stone-950"
+                  }`}
+                >
+                  Categories
+                  <ChevronDown
+                    className={`h-4 w-4 text-stone-400 transition-transform duration-150 ${catsOpen ? "rotate-180" : ""}`}
+                  />
+                </button>
+
+                {catsOpen ? (
+                  <div className="absolute left-0 top-full mt-2 w-[540px] rounded-2xl border border-stone-200 bg-white p-3 shadow-card-hover">
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {CATEGORIES.map((c) => {
+                        const count = getToolsByCategory(c.slug).length;
+                        return (
+                          <Link
+                            key={c.slug}
+                            href={`/categories/${c.slug}`}
+                            onClick={() => setCatsOpen(false)}
+                            className="group flex items-start gap-3 rounded-xl p-2.5 transition hover:bg-stone-50"
+                          >
+                            <span
+                              className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${c.accent.bg} ${c.accent.text} ${c.accent.border}`}
+                            >
+                              <ToolIcon name={c.icon} className="h-4 w-4" />
+                            </span>
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-sm font-semibold text-stone-900 group-hover:text-blue-700">
+                                  {c.label}
+                                </span>
+                                <span className="text-[11px] text-stone-400 tabular-nums">{count}</span>
+                              </div>
+                              <p className="mt-0.5 line-clamp-1 text-xs text-stone-500">{c.description}</p>
+                            </div>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+
+              <Link
+                href="/about"
+                className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
+                  isActive(pathname, "/about")
+                    ? "bg-stone-100 text-stone-950"
+                    : "text-stone-600 hover:bg-stone-100/70 hover:text-stone-950"
+                }`}
+              >
+                About
+              </Link>
+              <Link
+                href="/contact"
+                className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
+                  isActive(pathname, "/contact")
+                    ? "bg-stone-100 text-stone-950"
+                    : "text-stone-600 hover:bg-stone-100/70 hover:text-stone-950"
+                }`}
+              >
+                Contact
+              </Link>
+            </nav>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              className="group flex items-center gap-2.5 rounded-xl border border-stone-200 bg-stone-50/90 px-3 py-2 text-sm text-stone-500 transition hover:border-stone-300 hover:bg-white hover:text-stone-800 sm:w-64"
+              aria-label="Search tools"
+            >
+              <Search className="h-4 w-4 shrink-0 text-stone-400 group-hover:text-stone-600" />
+              <span className="hidden flex-1 text-left text-[13px] sm:inline">
+                Search {ALL_TOOLS.length} tools…
+              </span>
+              <kbd className="hidden rounded-md border border-stone-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-stone-500 sm:inline">
+                ⌘K
+              </kbd>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen((v) => !v)}
+              aria-expanded={mobileOpen}
+              aria-label="Toggle navigation menu"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-stone-200 bg-white text-stone-700 transition hover:bg-stone-50 md:hidden"
+            >
+              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
 
-        <button
-          type="button"
-          className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white p-2 text-slate-600 transition hover:bg-slate-50 md:hidden"
-          onClick={() => setOpen(!open)}
-          aria-expanded={open}
-        >
-          <span className="sr-only">Toggle menu</span>
-          {open ? (
-            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-          ) : (
-            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>
-          )}
-        </button>
+        {mobileOpen ? (
+          <div className="border-t border-stone-200 bg-white px-4 pb-5 pt-3 md:hidden">
+            <nav className="space-y-1" aria-label="Mobile navigation">
+              <Link
+                href="/"
+                className="block rounded-lg px-3 py-2 text-sm font-medium text-stone-800 hover:bg-stone-100"
+              >
+                Home
+              </Link>
+              <Link
+                href="/tools"
+                className="block rounded-lg px-3 py-2 text-sm font-medium text-stone-800 hover:bg-stone-100"
+              >
+                All Tools ({ALL_TOOLS.length})
+              </Link>
+              <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-stone-400">
+                Categories
+              </p>
+              <div className="grid grid-cols-2 gap-1">
+                {CATEGORIES.map((c) => (
+                  <Link
+                    key={c.slug}
+                    href={`/categories/${c.slug}`}
+                    className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-stone-700 hover:bg-stone-100"
+                  >
+                    <span className={`h-2 w-2 rounded-full ${c.accent.dot}`} />
+                    {c.navLabel}
+                  </Link>
+                ))}
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-1 border-t border-stone-100 pt-3">
+                <Link
+                  href="/about"
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-stone-600 hover:bg-stone-100"
+                >
+                  About
+                </Link>
+                <Link
+                  href="/contact"
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-stone-600 hover:bg-stone-100"
+                >
+                  Contact
+                </Link>
+              </div>
+            </nav>
+          </div>
+        ) : null}
+      </header>
 
-        <nav
-          className={`${open ? "flex" : "hidden"} w-full flex-col gap-1 pt-2 md:flex md:w-auto md:flex-row md:items-center md:gap-1 md:pt-0`}
-        >
-          {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`rounded-xl px-4 py-2 text-sm font-semibold transition-all duration-200 ${
-                matchesPath(pathname, item.href) 
-                  ? "bg-sky-50 text-sky-700 ring-1 ring-sky-100" 
-                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-              }`}
-              onClick={() => setOpen(false)}
-            >
-              {item.label}
-            </Link>
-          ))}
-          
-          {/* --- FIX: Updated Ko-fi Support Button Contrast for 100% Accessibility --- */}
-          <a
-            href="https://ko-fi.com/toolkitpro_org"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-red-700 hover:shadow-md md:ml-2 md:mt-0"
-            onClick={() => setOpen(false)}
-          >
-            ☕ Support
-          </a>
-        </nav>
-      </div>
-    </header>
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+    </>
   );
 }

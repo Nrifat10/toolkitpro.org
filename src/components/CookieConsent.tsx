@@ -13,22 +13,13 @@ export function CookieConsent() {
     try {
       if (!localStorage.getItem(KEY)) setVisible(true);
     } catch {
-      setVisible(true);
+      setVisible(false);
     }
   }, []);
 
-  const accept = () => {
+  const choose = (val: "accept" | "reject") => {
     try {
-      localStorage.setItem(KEY, "accept");
-    } catch {
-      /* ignore */
-    }
-    setVisible(false);
-  };
-
-  const reject = () => {
-    try {
-      localStorage.setItem(KEY, "reject");
+      localStorage.setItem(KEY, val);
     } catch {
       /* ignore */
     }
@@ -38,32 +29,32 @@ export function CookieConsent() {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-[100] border-t border-slate-200 bg-white/95 p-4 shadow-[0_-8px_30px_rgba(15,23,42,0.08)] backdrop-blur sm:p-6">
-      <div className="mx-auto flex max-w-4xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-slate-700">
-          {SITE_NAME} uses minimal browser storage to remember this choice. AdSense and analytics partners (when enabled)
-          may set cookies per their policies.{" "}
-          <Link href="/about" className="font-medium text-violet-700 underline">
-            Learn more about our privacy policy
-          </Link>
-        </p>
-        <div className="flex flex-shrink-0 gap-2">
-          <button
-            type="button"
-            onClick={reject}
-            className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
-          >
-            Reject non-essential
-          </button>
-          <button
-            type="button"
-            onClick={accept}
-            className="rounded-xl bg-gradient-to-r from-sky-500 to-violet-600 px-4 py-2 text-sm font-medium text-white shadow-md hover:opacity-95"
-          >
-            Accept
-          </button>
-        </div>
+    <aside
+      aria-label="Cookie preferences"
+      className="fixed bottom-4 left-4 right-4 z-[90] mx-auto max-w-2xl rounded-2xl border border-stone-200 bg-white/95 p-4 shadow-card-hover backdrop-blur-md sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-md sm:p-5"
+    >
+      <p className="text-[13px] leading-relaxed text-stone-600">
+        {SITE_NAME} runs tools locally in your browser and uses minimal storage for preferences and optional analytics.{" "}
+        <Link href="/privacy" className="font-medium text-stone-900 underline decoration-stone-300 underline-offset-2 hover:text-blue-700">
+          Privacy Policy
+        </Link>
+      </p>
+      <div className="mt-3.5 flex items-center justify-end gap-2">
+        <button
+          type="button"
+          onClick={() => choose("reject")}
+          className="rounded-lg border border-stone-200 bg-white px-3.5 py-1.5 text-xs font-medium text-stone-700 transition hover:bg-stone-50"
+        >
+          Essential only
+        </button>
+        <button
+          type="button"
+          onClick={() => choose("accept")}
+          className="rounded-lg bg-stone-900 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-stone-800"
+        >
+          Accept all
+        </button>
       </div>
-    </div>
+    </aside>
   );
 }

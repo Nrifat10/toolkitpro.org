@@ -1,26 +1,25 @@
-import Link from "next/link";
-import { ToolCard } from "@/components/ToolCard";
-import { ALL_TOOLS, getToolsByCategory } from "@/data/tools";
-import { CATEGORIES } from "@/lib/categories";
-import type { CategorySlug } from "@/lib/categories";
+import { ALL_TOOLS } from "@/data/tools";
+import { CATEGORIES, type CategorySlug } from "@/lib/categories";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { ToolsDirectory } from "@/components/tools/ToolsDirectory";
 
-// --- ১. অল টুলস পেজের জন্য সোশ্যাল মিডিয়া প্রিভিউ এবং ডোমেইন ফিক্স ---
 export const metadata = {
-  metadataBase: new URL(SITE_URL), // bare domain শেয়ারিং ফিক্স করার জন্য
-  title: `All Tools — ${ALL_TOOLS.length}+ Free Utilities`,
-  description: `Browse every free tool on ${SITE_NAME}: PDF, image, SEO, developer, text, calculators, converters, and business generators.`,
+  metadataBase: new URL(SITE_URL),
+  title: `All Tools (${ALL_TOOLS.length}+ Free Online Utilities)`,
+  description: `Browse and search all ${ALL_TOOLS.length} free browser tools on ${SITE_NAME}: PDF, image, SEO, developer, text, calculators, converters, and business generators.`,
+  alternates: { canonical: `${SITE_URL}/tools` },
   openGraph: {
-    title: `Explore ${ALL_TOOLS.length}+ Free Online Tools | ${SITE_NAME}`,
-    description: "Fast, private, and powerful tools for your everyday digital tasks. No sign-up required.",
-    url: "/tools", // রিলেটিভ পাথ
+    title: `All ${ALL_TOOLS.length}+ Free Online Tools | ${SITE_NAME}`,
+    description:
+      "Fast, private browser utilities for PDF, Image, SEO, code, math, and business documents—no sign-up required.",
+    url: "/tools",
     siteName: SITE_NAME,
     images: [
       {
-        url: "/opengraph-image.jpg", // .png বদলে .jpg করে দেওয়া হয়েছে
+        url: "/opengraph-image.jpg",
         width: 1200,
         height: 630,
-        alt: `${SITE_NAME} Tools Preview`,
+        alt: `${SITE_NAME} Tool Directory`,
       },
     ],
     locale: "en_US",
@@ -28,59 +27,34 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `All Tools — ${ALL_TOOLS.length}+ Free Utilities`,
-    description: `Fast and secure tools for PDF, SEO and more.`,
-    images: ["/opengraph-image.jpg"], // এখানেও .jpg আপডেট করা হয়েছে
+    title: `All Tools — ${ALL_TOOLS.length}+ Free Utilities | ${SITE_NAME}`,
+    description: "Fast, private online tools for PDF, images, SEO, code, and more.",
+    images: ["/opengraph-image.jpg"],
   },
 };
 
 export default function AllToolsPage({
   searchParams,
 }: {
-  searchParams: { category?: string };
+  searchParams: { category?: string; q?: string };
 }) {
-  const filter = (searchParams.category as CategorySlug | undefined) || undefined;
-  const list = filter ? getToolsByCategory(filter) : ALL_TOOLS;
+  const validCat = CATEGORIES.some((c) => c.slug === searchParams.category)
+    ? (searchParams.category as CategorySlug)
+    : undefined;
+  const q = typeof searchParams.q === "string" ? searchParams.q : "";
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-      <h1 className="text-3xl font-bold text-slate-900">All tools</h1>
-      <p className="mt-2 max-w-2xl text-slate-600">
-        Filter by intent-rich categories. Every URL is stable, crawlable, and interlinked for SEO depth.
-      </p>
-
-      <div className="mt-6 flex flex-wrap gap-2">
-        <FilterChip href="/tools" active={!filter} label="All" />
-        {CATEGORIES.map((c) => (
-          <FilterChip key={c.slug} href={`/tools?category=${c.slug}`} active={filter === c.slug} label={c.navLabel} />
-        ))}
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12">
+      <div className="max-w-2xl">
+        <h1 className="font-display text-3xl font-extrabold tracking-tight text-stone-950 sm:text-4xl">
+          All tools
+        </h1>
+        <p className="mt-2.5 text-base text-stone-600">
+          Search across {ALL_TOOLS.length} free utilities or filter by category. Every tool runs privately in your browser.
+        </p>
       </div>
 
-      {/* FIX: text-slate-600 ব্যবহার করা হয়েছে ১০০% অ্যাক্সেসিবিলিটি স্কোরের জন্য */}
-      <p className="mt-6 text-sm text-slate-600">
-        Showing <strong>{list.length}</strong> tools{filter ? ` in ${filter}` : ""}.
-      </p>
-
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {list.map((t) => (
-          <ToolCard key={t.slug} tool={t} />
-        ))}
-      </div>
+      <ToolsDirectory initialCategory={validCat} initialQuery={q} />
     </div>
-  );
-}
-
-function FilterChip({ href, label, active }: { href: string; label: string; active: boolean }) {
-  return (
-    <Link
-      href={href}
-      className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
-        active
-          ? "bg-gradient-to-r from-sky-500 to-violet-600 text-white shadow-md"
-          : "border border-slate-200 bg-white text-slate-700 hover:border-violet-200"
-      }`}
-    >
-      {label}
-    </Link>
   );
 }

@@ -3,22 +3,137 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #0f172a; /* Slate-900 for better contrast */
+  --background: #fafaf9;
+  --surface: #ffffff;
+  --foreground: #111827;
+  --muted: #57534e;
+  --border: #e7e5e4;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  /* font-family এখানে দরকার নেই, কারণ আমরা layout.tsx এ Inter ফন্ট ব্যবহার করছি */
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display), var(--font-inter), system-ui, sans-serif;
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
   }
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
+/* ─── Unified Tool Workspace Controls ───────────────────────────────────────── */
+.tsp-root input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+.tsp-root textarea,
+.tsp-root select {
+  background-color: #fafaf9;
+  border: 1px solid #d6d3d1;
+  border-radius: 10px;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #111827;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  outline: none;
+}
+
+.tsp-root input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):focus,
+.tsp-root textarea:focus,
+.tsp-root select:focus {
+  border-color: #2563eb;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.tsp-root textarea[readonly],
+.tsp-root input[readonly] {
+  background-color: #f5f5f4;
+  color: #1c1917;
+}
+
+.tsp-root textarea {
+  resize: vertical;
+}
+
+.tsp-root input[type="checkbox"],
+.tsp-root input[type="radio"] {
+  accent-color: #2563eb;
+  width: 1rem;
+  height: 1rem;
+  cursor: pointer;
+}
+
+.tsp-root input[type="range"] {
+  accent-color: #2563eb;
+  cursor: pointer;
+}
+
+.tsp-field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+.tsp-field textarea,
+.tsp-field select {
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .tsp-grid-2,
+  .tsp-grid-3 {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ─── PremiumToolCard Keyframes ─────────────────────────────────────────────── */
+@keyframes ptcUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ptcSc {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes ptcShim {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+.ptc-shimmer {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55) 50%, transparent);
+  background-size: 400px 100%;
+  animation: ptcShim 1.5s infinite linear;
+}
+
+/* ─── Editorial Tool Guide Prose ────────────────────────────────────────────── */
+.about-stack > .about-h2:first-of-type {
+  @apply mt-0;
+}
+
+.about-h2 {
+  @apply mt-8 scroll-mt-28 font-display text-xl font-bold tracking-tight text-stone-900 md:text-2xl;
+}
+
+.about-h3 {
+  @apply mt-6 font-display text-base font-semibold text-stone-900;
+}
+
+.about-p {
+  @apply mt-3 max-w-prose text-[15px] leading-7 text-stone-700;
+}
+
+.about-ul {
+  @apply mt-4 list-disc space-y-2.5 pl-5 text-[15px] leading-relaxed text-stone-700 marker:text-blue-600;
+}
+
+/* ─── Print Area ────────────────────────────────────────────────────────────── */
 @media print {
   body * {
     visibility: hidden;
@@ -38,28 +153,4 @@ body {
   .no-print {
     display: none !important;
   }
-}
-
-/* --- Tool page “About this tool” (Accessibility Optimized) --- */
-
-.about-stack > .about-h2:first-of-type {
-  @apply mt-0;
-}
-
-.about-h2 {
-  @apply mt-8 scroll-mt-28 text-xl font-bold text-slate-900 md:text-2xl;
-}
-
-.about-h3 {
-  @apply mt-6 text-lg font-semibold text-slate-800;
-}
-
-/* FIX: Changed slate-700 to slate-800 for 100% Contrast Score */
-.about-p {
-  @apply mt-3 max-w-prose text-slate-800 leading-relaxed;
-}
-
-/* FIX: Changed slate-700 to slate-800 and marker color for better visibility */
-.about-ul {
-  @apply mt-4 list-disc space-y-3 pl-6 text-slate-800 marker:text-indigo-600;
 }

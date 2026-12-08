@@ -1,76 +1,86 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Check, Link2, Share2, Star } from "lucide-react";
 import { SITE_URL } from "@/lib/site";
+import { recordRecentTool, useToolPreferences } from "@/lib/tool-storage";
 
 export function ToolActions({ slug, title }: { slug: string; title: string }) {
   const url = `${SITE_URL}/tools/${slug}`;
   const [copied, setCopied] = useState(false);
-  const [bookmarked, setBookmarked] = useState(false);
+  const { isFavorite, toggleFavorite } = useToolPreferences();
+  const saved = isFavorite(slug);
 
   useEffect(() => {
-    setBookmarked(typeof window !== "undefined" && document.querySelector(`link[rel=bookmark]`) != null);
-  }, []);
+    recordRecentTool(slug);
+  }, [slug]);
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setTimeout(() => setCopied(false), 1800);
     } catch {
-      window.prompt("Copy link:", url);
+      /* ignore */
     }
-  };
-
-  const bookmark = () => {
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const ext = (window as any).sidebar?.addPanel;
-      if (ext) {
-        ext(title, url, "");
-      } else {
-        window.alert("Press Ctrl+D (or Cmd+D) to bookmark this tool.");
-      }
-    } catch {
-      window.alert("Use your browser bookmark shortcut for this page.");
-    }
-    setBookmarked(true);
   };
 
   const share = async () => {
-    if (navigator.share) {
+    if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({ title, text: title, url });
+        return;
       } catch {
         /* dismissed */
       }
-    } else {
-      void copy();
     }
+    void copy();
   };
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <button
         type="button"
-        onClick={bookmark}
-        className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm hover:border-violet-200 hover:text-violet-800"
+        onClick={() => toggleFavorite(slug)}
+        aria-pressed={saved}
+        className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+          saved
+            ? "border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100/70"
+            : "border-stone-200 bg-white text-stone-700 hover:border-stone-300 hover:bg-stone-50"
+        }`}
       >
-        {bookmarked ? "Bookmark hint sent" : "Bookmark"}
+        <Star
+          className={`h-3.5 w-3.5 ${saved ? "fill-amber-400 text-amber-500" : "text-stone-400"}`}
+          aria-hidden="true"
+        />
+        {saved ? "Saved" : "Save"}
       </button>
+
       <button
         type="button"
         onClick={() => void share()}
-        className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm hover:border-violet-200 hover:text-violet-800"
+        className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:border-stone-300 hover:bg-stone-50"
       >
+        <Share2 className="h-3.5 w-3.5 text-stone-400" aria-hidden="true" />
         Share
       </button>
+
       <button
         type="button"
         onClick={() => void copy()}
-        className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm hover:border-violet-200 hover:text-violet-800"
+        className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:border-stone-300 hover:bg-stone-50"
       >
-        {copied ? "Copied!" : "Copy link"}
+        {copied ? (
+          <>
+            <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+            Copied
+          </>
+        ) : (
+          <>
+            <Link2 className="h-3.5 w-3.5 text-stone-400" aria-hidden="true" />
+            Copy link
+          </>
+        )}
       </button>
     </div>
   );

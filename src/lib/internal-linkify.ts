@@ -24,7 +24,7 @@ export function linkToolNamesInHtml(html: string, excludeSlug?: string): string 
         if (!best || n > best.raw.length) best = { slug: t.slug, raw };
       }
       if (best) {
-        out += `<a href="/tools/${best.slug}" class="font-medium text-violet-700 underline decoration-violet-300 underline-offset-2 transition hover:text-violet-900">${best.raw}</a>`;
+        out += `<a href="/tools/${best.slug}" class="font-medium text-blue-700 underline decoration-blue-300 underline-offset-2 transition hover:text-blue-900">${best.raw}</a>`;
         i += best.raw.length;
       } else {
         out += text[i];

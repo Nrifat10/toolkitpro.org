@@ -1,45 +1,57 @@
 import Link from "next/link";
-import * as Icons from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import type { ToolDef } from "@/lib/types";
+import { categoryMap } from "@/lib/categories";
+import { ToolIcon } from "./ToolIcon";
 
-export function ToolCard({ tool }: { tool: ToolDef }) {
+export function ToolCard({
+  tool,
+  showCategory = false,
+}: {
+  tool: ToolDef;
+  showCategory?: boolean;
+}) {
+  const cat = categoryMap[tool.category];
   const badge = tool.badge;
-
-  // ম্যাজিকটা এখানে! 'any' সরিয়ে প্রপার টাইপ ব্যবহার করা হয়েছে
-  const iconName = tool.icon || "Code";
-  const IconComponent = (Icons[iconName as keyof typeof Icons] as React.ElementType) || Icons.Code;
 
   return (
     <Link
       href={`/tools/${tool.slug}`}
-      className="group relative block p-6 bg-white rounded-xl border border-slate-200 hover:border-blue-300 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 h-full"
+      className="group relative flex h-full flex-col rounded-2xl border border-stone-200/90 bg-white p-5 shadow-subtle transition-all duration-200 hover:-translate-y-0.5 hover:border-stone-300 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
     >
-      <div className="flex items-start justify-between mb-4">
-        {/* Icon Box: Bolt AI Style with Unique Icons */}
-        <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-50 to-indigo-50 flex items-center justify-center group-hover:from-blue-100 group-hover:to-indigo-100 transition-colors text-blue-600 shadow-sm">
-          <IconComponent className="w-6 h-6 stroke-[1.5]" />
+      <div className="mb-3.5 flex items-start justify-between gap-3">
+        <div
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${cat.accent.bg} ${cat.accent.text} ${cat.accent.border} transition-transform duration-200 group-hover:scale-105`}
+        >
+          <ToolIcon name={tool.icon} className="h-[19px] w-[19px]" />
         </div>
 
-        {/* Badges: Bolt AI Style */}
-        <div className="flex gap-1.5">
-          {badge === "HOT" && (
-            <span className="px-2.5 py-1 bg-blue-100 text-blue-700 text-[11px] font-semibold rounded-md uppercase tracking-wide">
+        <div className="flex items-center gap-1.5">
+          {showCategory ? (
+            <span className="rounded-md bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-600">
+              {cat.navLabel}
+            </span>
+          ) : null}
+          {badge === "HOT" ? (
+            <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700 ring-1 ring-inset ring-blue-200/70">
               Popular
             </span>
-          )}
-          {badge === "NEW" && (
-            <span className="px-2.5 py-1 bg-emerald-100 text-emerald-700 text-[11px] font-semibold rounded-md uppercase tracking-wide">
+          ) : badge === "NEW" ? (
+            <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200/70">
               New
             </span>
-          )}
+          ) : null}
+          <ArrowUpRight
+            className="h-4 w-4 text-stone-400 opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-stone-700 group-hover:opacity-100"
+            aria-hidden="true"
+          />
         </div>
       </div>
 
-      {/* Text Content */}
-      <h3 className="text-lg font-semibold text-slate-900 mb-2 group-hover:text-blue-600 transition-colors">
+      <h3 className="font-display text-[15px] font-semibold tracking-[-0.015em] text-stone-900 transition-colors group-hover:text-blue-700">
         {tool.name}
       </h3>
-      <p className="text-sm text-slate-600 line-clamp-2 leading-relaxed">
+      <p className="mt-1.5 line-clamp-2 text-[13.5px] leading-relaxed text-stone-600">
         {tool.shortDescription}
       </p>
     </Link>

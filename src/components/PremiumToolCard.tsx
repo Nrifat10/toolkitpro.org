@@ -61,13 +61,11 @@ const P: Record<AccentKey, Record<string, string>> = {
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
 const STYLES = `
-  @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap');
+  .ptc-root { font-family: var(--font-inter), system-ui, sans-serif; }
+  .ptc-heading { font-family: var(--font-display), var(--font-inter), system-ui, sans-serif; }
 
-  .ptc-root { font-family:'DM Sans',sans-serif; }
-  .ptc-heading { font-family:'Bricolage Grotesque',sans-serif; }
-
-  @keyframes ptcUp   { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:none} }
-  @keyframes ptcSc   { from{opacity:0;transform:scale(.88)} to{opacity:1;transform:scale(1)} }
+  @keyframes ptcUp   { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:none} }
+  @keyframes ptcSc   { from{opacity:0;transform:scale(.92)} to{opacity:1;transform:scale(1)} }
   @keyframes ptcSI   { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
   @keyframes ptcCfy  { from{opacity:1;transform:translateY(0) translateX(0) rotate(0deg) scale(1)} to{opacity:0;transform:translateY(-150px) translateX(var(--tx)) rotate(var(--r)) scale(.3)} }
   @keyframes ptcPR   { 0%{transform:scale(1);opacity:.5} 100%{transform:scale(1.65);opacity:0} }
@@ -81,7 +79,6 @@ const STYLES = `
     animation:ptcShim 1.5s infinite linear;
   }
 
-  /* Mobile-friendly file list cards */
   @media (max-width: 480px) {
     .ptc-filelist-name { max-width: 140px; }
   }

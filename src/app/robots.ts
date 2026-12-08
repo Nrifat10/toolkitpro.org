@@ -7,25 +7,10 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: [
-          "/api/",
-          "/admin/",
-          "/private/",
-          "/*?*",
-        ],
+        disallow: ["/api/", "/admin/", "/private/"],
       },
-      // AI Training bots block
-      { userAgent: "GPTBot", disallow: "/" },
-      { userAgent: "CCBot", disallow: "/" },
-      { userAgent: "Google-Extended", disallow: "/" },
-      { userAgent: "anthropic-ai", disallow: "/" },
-      { userAgent: "Claude-Web", disallow: "/" },
-      // SEO Spy bots block
-      { userAgent: "AhrefsBot", disallow: "/" },
-      { userAgent: "SemrushBot", disallow: "/" },
-      { userAgent: "MJ12bot", disallow: "/" },
-      { userAgent: "DotBot", disallow: "/" },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
   };
 }

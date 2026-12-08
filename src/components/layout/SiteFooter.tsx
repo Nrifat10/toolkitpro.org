@@ -1,131 +1,144 @@
 import Link from "next/link";
-import Logo from "@/components/Logo"; 
-import { SOCIAL_LINKS, SITE_DOMAIN, SITE_NAME, SITE_TAGLINE } from "@/lib/site";
+import { ShieldCheck } from "lucide-react";
+import Logo from "@/components/Logo";
+import { CATEGORIES } from "@/lib/categories";
+import { SOCIAL_LINKS, SITE_DOMAIN, SITE_NAME } from "@/lib/site";
 
-// ক্যাটাগরি লিঙ্ক
-const CATEGORY_LINKS = [
-  { href: "/categories/pdf", label: "PDF tools" },
-  { href: "/categories/image", label: "Image tools" },
-  { href: "/categories/seo", label: "SEO tools" },
-  { href: "/categories/business", label: "Business tools" },
-] as const;
-
-// সাইট নেভিগেশন লিঙ্ক
-const SITE_LINKS = [
+const COMPANY_LINKS = [
   { href: "/", label: "Home" },
-  { href: "/tools", label: "All tools" },
+  { href: "/tools", label: "All Tools" },
   { href: "/about", label: "About" },
+  { href: "/releases", label: "Changelog" },
   { href: "/contact", label: "Contact" },
 ] as const;
 
-// লিগ্যাল ও সাপোর্ট লিঙ্ক
 const LEGAL_LINKS = [
-  { href: "/releases", label: "Releases" },
-  { href: "/privacy", label: "Privacy" },
-  { href: "/terms", label: "Terms" },
+  { href: "/privacy", label: "Privacy Policy" },
+  { href: "/terms", label: "Terms of Use" },
 ] as const;
 
-// আইকনের টাইপ ডিফাইন করা হলো (GitHub পুরোপুরি বাদ)
 function SocialIcon({ icon }: { icon: "x" | "linkedin" }) {
-  const common = "h-5 w-5";
   if (icon === "x") {
     return (
-      <svg className={common} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
       </svg>
     );
   }
-  // LinkedIn
   return (
-    <svg className={common} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
     </svg>
   );
 }
 
 export function SiteFooter() {
-  const tagWords = SITE_TAGLINE.split(" ");
-  const line1 = tagWords.slice(0, Math.ceil(tagWords.length / 2)).join(" ");
-  const line2 = tagWords.slice(Math.ceil(tagWords.length / 2)).join(" ");
+  const firstHalf = CATEGORIES.slice(0, 4);
+  const secondHalf = CATEGORIES.slice(4);
 
   return (
-    <footer className="border-t border-slate-200 bg-slate-50/90 pt-12">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-12 sm:px-6 lg:grid-cols-3 lg:gap-12">
-        <div className="space-y-4">
-          <Link href="/">
-             <Logo />
-          </Link>
-          
-          <p className="text-sm leading-relaxed text-slate-600 max-w-xs">
-            {line1}
-            <br />
-            {line2}
-          </p>
-          
-          <div className="mt-5 flex items-center gap-3 text-slate-600">
-            {/* এখানে কোনো ফিল্টার নেই, সরাসরি ম্যাপ করা হয়েছে */}
-            {SOCIAL_LINKS.map((s) => (
-              <a
-                key={s.href}
-                href={s.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-xl p-2.5 transition-all hover:bg-white hover:text-indigo-600 hover:shadow-sm ring-1 ring-transparent hover:ring-slate-200"
-                aria-label={s.label}
-              >
-                <SocialIcon icon={s.icon as "x" | "linkedin"} />
-              </a>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-8 md:grid-cols-3 lg:col-span-2">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Site</p>
-            <ul className="mt-6 space-y-3 text-sm">
-              {SITE_LINKS.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} className="text-slate-600 transition hover:text-indigo-600 font-medium">
-                    {item.label}
-                  </Link>
-                </li>
+    <footer className="border-t border-stone-200 bg-white">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+        <div className="grid gap-10 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-4">
+            <Link href="/" className="inline-block">
+              <Logo />
+            </Link>
+            <p className="max-w-xs text-sm leading-relaxed text-stone-600">
+              Fast, privacy-first browser utilities for PDFs, images, SEO, code, math, and everyday business documents.
+            </p>
+            <div className="inline-flex items-center gap-2 rounded-lg border border-emerald-200/80 bg-emerald-50/70 px-3 py-1.5 text-xs font-medium text-emerald-800">
+              <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+              Processed locally in your browser
+            </div>
+            <div className="flex items-center gap-2 pt-1">
+              {SOCIAL_LINKS.map((s) => (
+                <a
+                  key={s.href}
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={s.label}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-stone-200 bg-stone-50 text-stone-600 transition hover:border-stone-300 hover:bg-white hover:text-stone-950"
+                >
+                  <SocialIcon icon={s.icon} />
+                </a>
               ))}
-            </ul>
+            </div>
           </div>
 
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Legal</p>
-            <ul className="mt-6 space-y-3 text-sm">
-              {LEGAL_LINKS.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} className="text-slate-600 transition hover:text-indigo-600 font-medium">
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-stone-900">Popular Hubs</p>
+              <ul className="mt-4 space-y-2.5 text-sm">
+                {firstHalf.map((c) => (
+                  <li key={c.slug}>
+                    <Link href={`/categories/${c.slug}`} className="text-stone-600 transition hover:text-blue-700">
+                      {c.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Categories</p>
-            <ul className="mt-6 space-y-3 text-sm">
-              {CATEGORY_LINKS.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} className="text-slate-600 transition hover:text-indigo-600 font-medium">
-                    {item.label}
-                  </Link>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-stone-900">More Tools</p>
+              <ul className="mt-4 space-y-2.5 text-sm">
+                {secondHalf.map((c) => (
+                  <li key={c.slug}>
+                    <Link href={`/categories/${c.slug}`} className="text-stone-600 transition hover:text-blue-700">
+                      {c.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-stone-900">Platform</p>
+              <ul className="mt-4 space-y-2.5 text-sm">
+                {COMPANY_LINKS.map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href} className="text-stone-600 transition hover:text-blue-700">
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-stone-900">Legal & Support</p>
+              <ul className="mt-4 space-y-2.5 text-sm">
+                {LEGAL_LINKS.map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href} className="text-stone-600 transition hover:text-blue-700">
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <a
+                    href="https://ko-fi.com/toolkitpro_org"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-stone-600 transition hover:text-blue-700"
+                  >
+                    Support ToolkitPro
+                  </a>
                 </li>
-              ))}
-            </ul>
+              </ul>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="border-t border-slate-200 bg-slate-100/50 py-6">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <p className="text-center text-[11px] font-medium tracking-wide text-slate-600 uppercase">
-            © {new Date().getFullYear()} <span className="text-slate-900 font-bold">{SITE_NAME}</span> · {SITE_DOMAIN}. All rights reserved.
+      <div className="border-t border-stone-200/80 bg-stone-50/70 py-5">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 text-xs text-stone-500 sm:flex-row sm:px-6">
+          <p>
+            © {new Date().getFullYear()} <span className="font-semibold text-stone-800">{SITE_NAME}</span> ({SITE_DOMAIN}). All rights reserved.
           </p>
+          <p>Free browser-native utilities · Zero file uploads</p>
         </div>
       </div>
     </footer>
