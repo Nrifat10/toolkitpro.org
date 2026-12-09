@@ -10,6 +10,13 @@ import Logo from "@/components/Logo";
 import { ToolIcon } from "@/components/ToolIcon";
 import { CommandPalette } from "./CommandPalette";
 
+const PRIMARY_NAV = [
+  { href: "/categories/pdf", label: "PDF Tools" },
+  { href: "/categories/image", label: "Image Tools" },
+  { href: "/categories/seo", label: "SEO Tools" },
+  { href: "/categories/developer", label: "Dev Tools" },
+];
+
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
   return pathname.startsWith(href);
@@ -50,44 +57,47 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-stone-200/80 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-          <div className="flex items-center gap-6">
-            <Link href="/" className="shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-lg">
+      <header className="sticky top-0 z-50 border-b border-stone-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+        <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6">
+          <div className="flex items-center gap-5">
+            <Link href="/" className="shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5322D]">
               <Logo />
             </Link>
 
-            <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
-              <Link
-                href="/tools"
-                className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
-                  isActive(pathname, "/tools")
-                    ? "bg-stone-100 text-stone-950"
-                    : "text-stone-600 hover:bg-stone-100/70 hover:text-stone-950"
-                }`}
-              >
-                All Tools
-              </Link>
+            <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main navigation">
+              {PRIMARY_NAV.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`rounded-lg px-3 py-1.5 text-[13px] font-semibold uppercase tracking-wide transition ${
+                    isActive(pathname, item.href)
+                      ? "bg-red-50 text-[#E5322D]"
+                      : "text-stone-700 hover:bg-stone-100 hover:text-stone-950"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              ))}
 
               <div className="relative" ref={dropdownRef}>
                 <button
                   type="button"
                   onClick={() => setCatsOpen((v) => !v)}
                   aria-expanded={catsOpen}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
-                    pathname.startsWith("/categories") || catsOpen
+                  className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-[13px] font-semibold uppercase tracking-wide transition ${
+                    catsOpen || pathname === "/tools"
                       ? "bg-stone-100 text-stone-950"
-                      : "text-stone-600 hover:bg-stone-100/70 hover:text-stone-950"
+                      : "text-stone-700 hover:bg-stone-100 hover:text-stone-950"
                   }`}
                 >
-                  Categories
+                  All Tools
                   <ChevronDown
-                    className={`h-4 w-4 text-stone-400 transition-transform duration-150 ${catsOpen ? "rotate-180" : ""}`}
+                    className={`h-3.5 w-3.5 text-stone-500 transition-transform duration-150 ${catsOpen ? "rotate-180" : ""}`}
                   />
                 </button>
 
                 {catsOpen ? (
-                  <div className="absolute left-0 top-full mt-2 w-[540px] rounded-2xl border border-stone-200 bg-white p-3 shadow-card-hover">
+                  <div className="absolute left-0 top-full mt-2 w-[560px] rounded-2xl border border-stone-200 bg-white p-3 shadow-card-hover">
                     <div className="grid grid-cols-2 gap-1.5">
                       {CATEGORIES.map((c) => {
                         const count = getToolsByCategory(c.slug).length;
@@ -105,7 +115,7 @@ export function SiteHeader() {
                             </span>
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5">
-                                <span className="text-sm font-semibold text-stone-900 group-hover:text-blue-700">
+                                <span className="text-sm font-semibold text-stone-900 group-hover:text-[#E5322D]">
                                   {c.label}
                                 </span>
                                 <span className="text-[11px] text-stone-400 tabular-nums">{count}</span>
@@ -116,45 +126,41 @@ export function SiteHeader() {
                         );
                       })}
                     </div>
+                    <div className="mt-2 flex items-center justify-between border-t border-stone-100 px-2.5 pt-2.5 text-xs">
+                      <Link
+                        href="/tools"
+                        onClick={() => setCatsOpen(false)}
+                        className="font-semibold text-[#E5322D] hover:underline"
+                      >
+                        Browse all {ALL_TOOLS.length} tools →
+                      </Link>
+                      <div className="flex gap-3 text-stone-500">
+                        <Link href="/about" onClick={() => setCatsOpen(false)} className="hover:text-stone-900">
+                          About
+                        </Link>
+                        <Link href="/contact" onClick={() => setCatsOpen(false)} className="hover:text-stone-900">
+                          Contact
+                        </Link>
+                      </div>
+                    </div>
                   </div>
                 ) : null}
               </div>
-
-              <Link
-                href="/about"
-                className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
-                  isActive(pathname, "/about")
-                    ? "bg-stone-100 text-stone-950"
-                    : "text-stone-600 hover:bg-stone-100/70 hover:text-stone-950"
-                }`}
-              >
-                About
-              </Link>
-              <Link
-                href="/contact"
-                className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
-                  isActive(pathname, "/contact")
-                    ? "bg-stone-100 text-stone-950"
-                    : "text-stone-600 hover:bg-stone-100/70 hover:text-stone-950"
-                }`}
-              >
-                Contact
-              </Link>
             </nav>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
-              className="group flex items-center gap-2.5 rounded-xl border border-stone-200 bg-stone-50/90 px-3 py-2 text-sm text-stone-500 transition hover:border-stone-300 hover:bg-white hover:text-stone-800 sm:w-64"
+              className="group flex items-center gap-2 rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-sm text-stone-500 transition hover:border-stone-300 hover:bg-white hover:text-stone-800 sm:w-56"
               aria-label="Search tools"
             >
               <Search className="h-4 w-4 shrink-0 text-stone-400 group-hover:text-stone-600" />
               <span className="hidden flex-1 text-left text-[13px] sm:inline">
                 Search {ALL_TOOLS.length} tools…
               </span>
-              <kbd className="hidden rounded-md border border-stone-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-stone-500 sm:inline">
+              <kbd className="hidden rounded border border-stone-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-stone-500 sm:inline">
                 ⌘K
               </kbd>
             </button>
@@ -164,7 +170,7 @@ export function SiteHeader() {
               onClick={() => setMobileOpen((v) => !v)}
               aria-expanded={mobileOpen}
               aria-label="Toggle navigation menu"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-stone-200 bg-white text-stone-700 transition hover:bg-stone-50 md:hidden"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-700 transition hover:bg-stone-50 lg:hidden"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -172,21 +178,15 @@ export function SiteHeader() {
         </div>
 
         {mobileOpen ? (
-          <div className="border-t border-stone-200 bg-white px-4 pb-5 pt-3 md:hidden">
+          <div className="border-t border-stone-200 bg-white px-4 pb-5 pt-3 lg:hidden">
             <nav className="space-y-1" aria-label="Mobile navigation">
-              <Link
-                href="/"
-                className="block rounded-lg px-3 py-2 text-sm font-medium text-stone-800 hover:bg-stone-100"
-              >
+              <Link href="/" className="block rounded-lg px-3 py-2 text-sm font-semibold text-stone-900 hover:bg-stone-100">
                 Home
               </Link>
-              <Link
-                href="/tools"
-                className="block rounded-lg px-3 py-2 text-sm font-medium text-stone-800 hover:bg-stone-100"
-              >
+              <Link href="/tools" className="block rounded-lg px-3 py-2 text-sm font-semibold text-stone-900 hover:bg-stone-100">
                 All Tools ({ALL_TOOLS.length})
               </Link>
-              <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-stone-400">
+              <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-stone-400">
                 Categories
               </p>
               <div className="grid grid-cols-2 gap-1">
@@ -202,16 +202,10 @@ export function SiteHeader() {
                 ))}
               </div>
               <div className="mt-3 grid grid-cols-2 gap-1 border-t border-stone-100 pt-3">
-                <Link
-                  href="/about"
-                  className="rounded-lg px-3 py-2 text-sm font-medium text-stone-600 hover:bg-stone-100"
-                >
+                <Link href="/about" className="rounded-lg px-3 py-2 text-sm font-medium text-stone-600 hover:bg-stone-100">
                   About
                 </Link>
-                <Link
-                  href="/contact"
-                  className="rounded-lg px-3 py-2 text-sm font-medium text-stone-600 hover:bg-stone-100"
-                >
+                <Link href="/contact" className="rounded-lg px-3 py-2 text-sm font-medium text-stone-600 hover:bg-stone-100">
                   Contact
                 </Link>
               </div>

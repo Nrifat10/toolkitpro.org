@@ -23,6 +23,7 @@ import {
   ArrowRight,
   Plus,
   AlertCircle,
+  ShieldCheck,
 } from "lucide-react";
 
 export interface ProcessResult {
@@ -64,9 +65,9 @@ interface FileEntry {
 }
 
 const PROGRESS_STEPS = [
-  { pct: 24, label: "Reading files locally…" },
-  { pct: 58, label: "Processing in browser…" },
-  { pct: 86, label: "Finalizing output…" },
+  { pct: 26, label: "Reading files locally…" },
+  { pct: 62, label: "Processing in browser…" },
+  { pct: 88, label: "Preparing download…" },
 ];
 
 const fmtBytes = (b: number) =>
@@ -84,28 +85,6 @@ const fmtPct = (before: number, after: number) => {
   return s > 0 ? `-${s.toFixed(1)}%` : `+${Math.abs(s).toFixed(1)}%`;
 };
 
-function FileTypeBadge({ file }: { file: File }) {
-  if (file.type.startsWith("image/")) {
-    return (
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-amber-200 bg-amber-50 text-amber-700">
-        <FileImage className="h-5 w-5" />
-      </span>
-    );
-  }
-  if (file.type === "application/pdf") {
-    return (
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-red-200 bg-red-50 text-red-700">
-        <FileText className="h-5 w-5" />
-      </span>
-    );
-  }
-  return (
-    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-stone-200 bg-stone-100 text-stone-600">
-      <FileIcon className="h-5 w-5" />
-    </span>
-  );
-}
-
 async function genPreview(file: File): Promise<string | null> {
   if (!file.type.startsWith("image/")) return null;
   return new Promise((res) => {
@@ -116,19 +95,24 @@ async function genPreview(file: File): Promise<string | null> {
   });
 }
 
-function formatAcceptHint(accept?: string): string {
-  if (!accept) return "Any supported file";
-  if (accept.includes("pdf")) return "PDF documents (.pdf)";
-  if (accept.includes("png") && !accept.includes("*")) return "PNG images (.png)";
-  if (accept.includes("jpeg") || accept.includes("jpg")) return "JPG / JPEG images";
-  if (accept.includes("webp")) return "WebP images (.webp)";
-  if (accept.includes("image/")) return "JPG, PNG, WebP, GIF images";
-  return accept;
+function getSelectLabel(accept?: string, multiple?: boolean): string {
+  if (accept?.includes("pdf")) return multiple ? "Select PDF files" : "Select PDF file";
+  if (accept?.includes("image") || accept?.includes("png") || accept?.includes("jpg") || accept?.includes("webp")) {
+    return multiple ? "Select images" : "Select image";
+  }
+  return multiple ? "Select files" : "Select file";
+}
+
+function getDropHint(accept?: string): string {
+  if (accept?.includes("pdf")) return "or drop PDFs here";
+  if (accept?.includes("image") || accept?.includes("png") || accept?.includes("jpg") || accept?.includes("webp")) {
+    return "or drop images here";
+  }
+  return "or drop files here";
 }
 
 export default function PremiumToolCard({
   title,
-  description,
   buttonText = "Process",
   accept,
   multiple = false,
@@ -217,7 +201,7 @@ export default function PremiumToolCard({
   const handleProcess = async () => {
     if (!entries.length) return;
     setIsProcessing(true);
-    setProgress(12);
+    setProgress(15);
     setProgLabel("Reading files locally…");
     setError(null);
     setResult(null);
@@ -229,7 +213,7 @@ export default function PremiumToolCard({
         setProgLabel(PROGRESS_STEPS[step].label);
         step++;
       }
-    }, 550);
+    }, 520);
 
     try {
       const res = await onProcess(multiple ? entries.map((e) => e.file) : entries[0].file);
@@ -255,322 +239,333 @@ export default function PremiumToolCard({
   };
 
   const totalSize = entries.reduce((s, e) => s + e.file.size, 0);
+  const selectLabel = getSelectLabel(accept, multiple);
+  const dropHint = getDropHint(accept);
 
   return (
-    <div className="tsp-root w-full">
-      <div className="rounded-2xl border border-stone-200/90 bg-white shadow-card">
-        {/* Clean Studio Top Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 px-5 py-4 sm:px-7">
-          <div className="min-w-0">
-            <h2 className="font-display text-[15px] font-bold tracking-tight text-stone-950">
-              {title}
-            </h2>
-            <p className="mt-0.5 text-xs text-stone-500">{description}</p>
+    <div
+      className="tsp-root w-full"
+      onDragOver={(e) => {
+        e.preventDefault();
+        setIsDragging(true);
+      }}
+      onDragLeave={(e) => {
+        if (e.currentTarget === e.target) setIsDragging(false);
+      }}
+      onDrop={handleDrop}
+    >
+      <input
+        ref={inputRef}
+        type="file"
+        accept={accept}
+        multiple={multiple}
+        onChange={handleChange}
+        className="hidden"
+        aria-label={selectLabel}
+      />
+
+      {/* ── STAGE 3: DOWNLOAD READY (iLovePDF style) ── */}
+      {result !== null ? (
+        <div className="rounded-2xl border border-stone-200 bg-white px-6 py-12 text-center shadow-card sm:px-10 sm:py-16">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 ring-8 ring-emerald-50/60">
+            <CheckCircle2 className="h-9 w-9" />
           </div>
-          <div className="flex items-center gap-2">
-            {pasteHint ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
-                <ClipboardPaste className="h-3.5 w-3.5" />
-                Pasted from clipboard
-              </span>
-            ) : (
-              <span className="hidden items-center gap-1 rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1 text-[11px] font-medium text-stone-500 sm:inline-flex">
-                <ClipboardPaste className="h-3 w-3" />
-                Paste file with Ctrl+V
-              </span>
-            )}
-            {entries.length > 0 && !isProcessing ? (
-              <button
-                type="button"
-                onClick={reset}
-                className="rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs font-semibold text-stone-600 transition hover:bg-stone-50 hover:text-stone-950"
+          <h2 className="mt-5 font-display text-2xl font-extrabold tracking-tight text-stone-950">
+            Your file is ready!
+          </h2>
+          <p className="mt-1.5 text-sm text-stone-500">
+            {result.fileName ? `${result.fileName} · ` : ""}Processed locally in your browser.
+          </p>
+
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            {result.downloadUrl ? (
+              <a
+                href={result.downloadUrl}
+                download={result.fileName ?? "output"}
+                className="inline-flex min-h-[54px] items-center justify-center gap-2.5 rounded-2xl bg-[#E5322D] px-9 py-3.5 text-base font-bold text-white shadow-lg shadow-red-600/25 transition hover:bg-[#c8231f] active:scale-[0.99]"
               >
-                Reset
-              </button>
+                <Download className="h-5 w-5" />
+                Download {result.fileName ?? "File"}
+              </a>
             ) : null}
+            <button
+              type="button"
+              onClick={reset}
+              className="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-2xl border border-stone-200 bg-white px-6 py-3.5 text-sm font-semibold text-stone-700 transition hover:border-stone-300 hover:bg-stone-50"
+            >
+              <RefreshCw className="h-4 w-4" />
+              Process more
+            </button>
           </div>
-        </div>
 
-        {/* Workspace Body */}
-        <div className="p-5 sm:p-7">
-          {result !== null ? (
-            /* ── COMPLETION STATE ── */
-            <div className="space-y-6 py-2">
-              <div className="flex flex-col items-center text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-600 shadow-subtle">
-                  <CheckCircle2 className="h-7 w-7" />
-                </div>
-                <h3 className="mt-4 font-display text-xl font-bold text-stone-950">
-                  Ready to download
-                </h3>
-                <p className="mt-1 text-sm text-stone-500">
-                  Processed locally in your browser{result.fileName ? ` · ${result.fileName}` : ""}.
-                </p>
-              </div>
-
-              {(result.originalSize !== undefined ||
-                result.outputSize !== undefined ||
-                result.stats?.length) && (
-                <div className="grid gap-3 sm:grid-cols-3">
-                  {result.originalSize !== undefined && (
-                    <div className="rounded-xl border border-stone-200 bg-stone-50/80 p-3.5 text-center">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">
-                        Original
-                      </p>
-                      <p className="mt-1 font-display text-lg font-bold text-stone-900 tabular-nums">
-                        {fmtBytes(result.originalSize)}
-                      </p>
-                    </div>
-                  )}
-                  {result.outputSize !== undefined && (
-                    <div className="rounded-xl border border-stone-200 bg-stone-50/80 p-3.5 text-center">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">
-                        Output Size
-                      </p>
-                      <p className="mt-1 font-display text-lg font-bold text-stone-900 tabular-nums">
-                        {fmtBytes(result.outputSize)}
-                      </p>
-                    </div>
-                  )}
-                  {result.originalSize !== undefined && result.outputSize !== undefined && (
-                    <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-center">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
-                        Size Change
-                      </p>
-                      <p className="mt-1 font-display text-lg font-bold text-emerald-800 tabular-nums">
-                        {fmtPct(result.originalSize, result.outputSize)}
-                      </p>
-                    </div>
-                  )}
-                  {result.stats?.map((s) => (
-                    <div
-                      key={s.label}
-                      className="rounded-xl border border-stone-200 bg-stone-50/80 p-3.5 text-center"
-                    >
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">
-                        {s.label}
-                      </p>
-                      <p className="mt-1 font-display text-lg font-bold text-stone-900 tabular-nums">
-                        {s.value}
-                      </p>
-                    </div>
-                  ))}
+          {(result.originalSize !== undefined ||
+            result.outputSize !== undefined ||
+            result.stats?.length) && (
+            <div className="mx-auto mt-8 grid max-w-xl gap-3 sm:grid-cols-3">
+              {result.originalSize !== undefined && (
+                <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
+                  <p className="text-[11px] font-semibold uppercase text-stone-500">Original</p>
+                  <p className="mt-0.5 font-display text-base font-bold text-stone-900 tabular-nums">
+                    {fmtBytes(result.originalSize)}
+                  </p>
                 </div>
               )}
+              {result.outputSize !== undefined && (
+                <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
+                  <p className="text-[11px] font-semibold uppercase text-stone-500">Output</p>
+                  <p className="mt-0.5 font-display text-base font-bold text-stone-900 tabular-nums">
+                    {fmtBytes(result.outputSize)}
+                  </p>
+                </div>
+              )}
+              {result.originalSize !== undefined && result.outputSize !== undefined && (
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
+                  <p className="text-[11px] font-semibold uppercase text-emerald-700">Saved</p>
+                  <p className="mt-0.5 font-display text-base font-bold text-emerald-800 tabular-nums">
+                    {fmtPct(result.originalSize, result.outputSize)}
+                  </p>
+                </div>
+              )}
+              {result.stats?.map((s) => (
+                <div key={s.label} className="rounded-xl border border-stone-200 bg-stone-50 p-3">
+                  <p className="text-[11px] font-semibold uppercase text-stone-500">{s.label}</p>
+                  <p className="mt-0.5 font-display text-base font-bold text-stone-900 tabular-nums">
+                    {s.value}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : entries.length === 0 ? (
+        /* ── STAGE 1: ICONIC iLovePDF CENTERED BIG CTA DROP STAGE ── */
+        <div
+          onClick={() => inputRef.current?.click()}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              inputRef.current?.click();
+            }
+          }}
+          className={`flex min-h-[300px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-12 text-center transition sm:min-h-[340px] ${
+            isDragging
+              ? "border-[#E5322D] bg-red-50/60"
+              : "border-stone-300 bg-white shadow-card hover:border-[#E5322D]/60 hover:bg-stone-50/40"
+          }`}
+        >
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              inputRef.current?.click();
+            }}
+            className="inline-flex min-h-[60px] items-center justify-center gap-3 rounded-2xl bg-[#E5322D] px-10 py-4 font-display text-lg font-bold text-white shadow-lg shadow-red-600/25 transition hover:scale-[1.015] hover:bg-[#c8231f] active:scale-[0.99] sm:px-12 sm:text-xl"
+          >
+            <UploadCloud className="h-6 w-6" />
+            {selectLabel}
+          </button>
 
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-                {result.downloadUrl ? (
-                  <a
-                    href={result.downloadUrl}
-                    download={result.fileName ?? "output"}
-                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-stone-900 px-6 py-2.5 text-sm font-semibold text-white shadow-subtle transition hover:bg-stone-800"
+          <p className="mt-4 text-sm font-medium text-stone-500">
+            {isDragging ? "Release to add your files" : dropHint}
+          </p>
+
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-xs text-stone-400">
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+              100% private — never uploaded
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <ClipboardPaste className="h-3.5 w-3.5" />
+              Paste from clipboard (Ctrl+V)
+            </span>
+          </div>
+
+          {/* If a tool provides custom options/inputs usable before file drop (e.g. HTML to PDF or custom dual inputs) */}
+          {children ? (
+            <div
+              className="mt-7 w-full max-w-xl rounded-xl border border-stone-200 bg-stone-50/90 p-4 text-left"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {children}
+            </div>
+          ) : null}
+        </div>
+      ) : (
+        /* ── STAGE 2: ICONIC iLovePDF SPLIT WORKBENCH (File Cards + Right Action Panel) ── */
+        <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-card">
+          <div className="grid lg:grid-cols-12">
+            {/* Left Stage: Visual File Cards Grid */}
+            <div
+              className={`min-h-[340px] p-5 sm:p-6 lg:col-span-8 ${
+                isDragging ? "bg-red-50/50" : "bg-stone-100/75"
+              }`}
+            >
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-stone-600">
+                  {entries.length} {entries.length === 1 ? "file" : "files"} · {fmtBytes(totalSize)}
+                  {multiple && entries.length > 1 ? " · Drag to reorder" : ""}
+                </span>
+                <div className="flex items-center gap-2">
+                  {pasteHint ? (
+                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                      Pasted!
+                    </span>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={reset}
+                    className="rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-xs font-semibold text-stone-600 hover:bg-stone-50 hover:text-stone-950"
                   >
-                    <Download className="h-4 w-4" />
-                    Download {result.fileName ?? "File"}
-                  </a>
-                ) : null}
-                <button
-                  type="button"
-                  onClick={reset}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-5 py-2.5 text-sm font-semibold text-stone-700 transition hover:border-stone-300 hover:bg-stone-50"
-                >
-                  <RefreshCw className="h-4 w-4" />
-                  Process another
-                </button>
+                    Clear all
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
+                {entries.map((e, i) => (
+                  <div
+                    key={e.id}
+                    draggable={multiple}
+                    onDragStart={() => onRDragStart(i)}
+                    onDragEnter={() => onRDragEnter(i)}
+                    onDragEnd={onRDragEnd}
+                    onDragOver={(ev) => ev.preventDefault()}
+                    className={`group relative flex flex-col items-center rounded-xl border bg-white p-4 text-center shadow-subtle transition ${
+                      dragOver === i
+                        ? "border-[#E5322D] ring-2 ring-red-500/20"
+                        : "border-stone-200 hover:border-stone-300"
+                    }`}
+                  >
+                    {multiple ? (
+                      <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-0.5 rounded-md bg-stone-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-stone-600">
+                        <GripVertical className="h-3 w-3 cursor-grab text-stone-400" />
+                        {i + 1}
+                      </span>
+                    ) : null}
+
+                    <button
+                      type="button"
+                      onClick={() => setEntries((prev) => prev.filter((item) => item.id !== e.id))}
+                      aria-label={`Remove ${e.file.name}`}
+                      className="absolute right-2 top-2 rounded-full p-1 text-stone-400 transition hover:bg-red-50 hover:text-[#E5322D]"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+
+                    <div className="mt-4 flex h-24 w-full items-center justify-center overflow-hidden rounded-lg bg-stone-50">
+                      {e.preview ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={e.preview}
+                          alt={e.file.name}
+                          className="h-full w-full object-contain"
+                        />
+                      ) : e.file.type === "application/pdf" ? (
+                        <FileText className="h-12 w-12 text-[#E5322D]" strokeWidth={1.5} />
+                      ) : e.file.type.startsWith("image/") ? (
+                        <FileImage className="h-12 w-12 text-amber-500" strokeWidth={1.5} />
+                      ) : (
+                        <FileIcon className="h-12 w-12 text-stone-400" strokeWidth={1.5} />
+                      )}
+                    </div>
+
+                    <p className="mt-3 w-full truncate text-xs font-semibold text-stone-900" title={e.file.name}>
+                      {e.file.name}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-stone-500 tabular-nums">
+                      {fmtBytes(e.file.size)}
+                    </p>
+                  </div>
+                ))}
+
+                {multiple ? (
+                  <button
+                    type="button"
+                    onClick={() => inputRef.current?.click()}
+                    className="flex min-h-[168px] flex-col items-center justify-center rounded-xl border-2 border-dashed border-stone-300 bg-white/70 p-4 text-stone-600 transition hover:border-[#E5322D] hover:bg-white hover:text-[#E5322D]"
+                  >
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E5322D] text-white shadow-sm">
+                      <Plus className="h-5 w-5" />
+                    </span>
+                    <span className="mt-2.5 text-xs font-bold">Add more files</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => inputRef.current?.click()}
+                    className="flex min-h-[168px] flex-col items-center justify-center rounded-xl border-2 border-dashed border-stone-300 bg-white/70 p-4 text-stone-600 transition hover:border-stone-400 hover:bg-white hover:text-stone-900"
+                  >
+                    <RefreshCw className="h-5 w-5" />
+                    <span className="mt-2 text-xs font-semibold">Replace file</span>
+                  </button>
+                )}
               </div>
             </div>
-          ) : (
-            /* ── UPLOAD & CONFIGURE STATE ── */
-            <div className="space-y-5">
-              <input
-                ref={inputRef}
-                type="file"
-                accept={accept}
-                multiple={multiple}
-                onChange={handleChange}
-                className="hidden"
-                aria-label={`Upload ${multiple ? "files" : "file"}`}
-              />
 
-              {/* Dropzone */}
-              <div
-                onClick={() => !isProcessing && inputRef.current?.click()}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setIsDragging(true);
-                }}
-                onDragLeave={() => setIsDragging(false)}
-                onDrop={handleDrop}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if ((e.key === "Enter" || e.key === " ") && !isProcessing) {
-                    e.preventDefault();
-                    inputRef.current?.click();
-                  }
-                }}
-                className={`group flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 text-center transition ${
-                  entries.length ? "py-7" : "py-12 sm:py-14"
-                } ${
-                  isDragging
-                    ? "border-blue-500 bg-blue-50/50"
-                    : "border-stone-300 bg-stone-50/70 hover:border-stone-400 hover:bg-stone-50"
-                }`}
-              >
-                <div
-                  className={`flex h-12 w-12 items-center justify-center rounded-2xl border shadow-subtle transition ${
-                    isDragging
-                      ? "border-blue-300 bg-blue-100 text-blue-700"
-                      : "border-stone-200 bg-white text-stone-700 group-hover:scale-105 group-hover:border-stone-300"
-                  }`}
-                >
-                  <UploadCloud className="h-6 w-6" />
+            {/* Right Sidebar: Options + Big Action CTA */}
+            <div className="flex flex-col justify-between border-t border-stone-200 bg-white p-5 sm:p-6 lg:col-span-4 lg:border-l lg:border-t-0">
+              <div className="space-y-4">
+                <div className="border-b border-stone-100 pb-3">
+                  <h2 className="font-display text-lg font-extrabold text-stone-950">{title}</h2>
+                  <p className="mt-0.5 text-xs text-stone-500">
+                    Adjust options below and click to run locally.
+                  </p>
                 </div>
 
-                <p className="mt-4 font-display text-base font-bold text-stone-900">
-                  {isDragging
-                    ? "Drop to add files"
-                    : entries.length && multiple
-                    ? "Drop more files or click to add"
-                    : `Drop your ${multiple ? "files" : "file"} here, or click to browse`}
-                </p>
-                <p className="mt-1 text-xs text-stone-500">
-                  Supports {formatAcceptHint(accept)}
-                  {multiple ? " · Multiple files supported" : ""}
-                </p>
-                <span className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-stone-900 px-4 py-2 text-xs font-semibold text-white transition group-hover:bg-stone-800">
-                  {entries.length && multiple ? (
-                    <>
-                      <Plus className="h-3.5 w-3.5" /> Add more files
-                    </>
-                  ) : (
-                    `Choose ${multiple ? "files" : "file"}`
-                  )}
-                </span>
+                {children ? <div className="space-y-3">{children}</div> : null}
+
+                {error ? (
+                  <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-800">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+                    <span>{error}</span>
+                  </div>
+                ) : null}
+
+                {isProcessing ? (
+                  <div className="space-y-2 rounded-xl border border-stone-200 bg-stone-50 p-3.5">
+                    <div className="flex items-center justify-between text-xs font-semibold text-stone-700">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-[#E5322D]" />
+                        {progLabel}
+                      </span>
+                      <span className="tabular-nums">{progress}%</span>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-stone-200">
+                      <div
+                        className="h-full rounded-full bg-[#E5322D] transition-all duration-300"
+                        style={{ width: `${progress}%` }}
+                      />
+                    </div>
+                  </div>
+                ) : null}
               </div>
 
-              {/* Selected File Queue */}
-              {entries.length > 0 ? (
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs text-stone-500">
-                    <span className="font-semibold text-stone-700">
-                      {entries.length} {entries.length === 1 ? "file" : "files"} selected ({fmtBytes(totalSize)})
-                    </span>
-                    {multiple && entries.length > 1 ? (
-                      <span>Drag handle to reorder</span>
-                    ) : null}
-                  </div>
-                  <ul className="space-y-2">
-                    {entries.map((e, i) => (
-                      <li
-                        key={e.id}
-                        draggable={multiple}
-                        onDragStart={() => onRDragStart(i)}
-                        onDragEnter={() => onRDragEnter(i)}
-                        onDragEnd={onRDragEnd}
-                        onDragOver={(ev) => ev.preventDefault()}
-                        className={`flex items-center gap-3 rounded-xl border bg-white p-3 transition ${
-                          dragOver === i
-                            ? "border-blue-400 bg-blue-50/40"
-                            : "border-stone-200 hover:border-stone-300"
-                        }`}
-                      >
-                        {multiple ? (
-                          <GripVertical className="h-4 w-4 shrink-0 cursor-grab text-stone-400" />
-                        ) : null}
-                        {e.preview ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={e.preview}
-                            alt={e.file.name}
-                            className="h-10 w-10 shrink-0 rounded-lg border border-stone-200 object-cover"
-                          />
-                        ) : (
-                          <FileTypeBadge file={e.file} />
-                        )}
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-stone-900">
-                            {e.file.name}
-                          </p>
-                          <p className="text-xs text-stone-500 tabular-nums">
-                            {fmtBytes(e.file.size)}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setEntries((prev) => prev.filter((item) => item.id !== e.id))
-                          }
-                          aria-label={`Remove ${e.file.name}`}
-                          className="rounded-lg p-1.5 text-stone-400 transition hover:bg-stone-100 hover:text-stone-700"
-                        >
-                          <X className="h-4 w-4" />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-
-              {/* Tool-Specific Options Panel */}
-              {children ? (
-                <div className="rounded-xl border border-stone-200/80 bg-stone-50/70 p-4 sm:p-5">
-                  {children}
-                </div>
-              ) : null}
-
-              {/* Error Banner */}
-              {error ? (
-                <div className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
-                  <span>{error}</span>
-                </div>
-              ) : null}
-
-              {/* Progress Bar */}
-              {isProcessing ? (
-                <div className="space-y-2 rounded-xl border border-stone-200 bg-stone-50 p-4">
-                  <div className="flex items-center justify-between text-xs font-semibold text-stone-700">
-                    <span className="inline-flex items-center gap-2">
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-600" />
-                      {progLabel}
-                    </span>
-                    <span className="tabular-nums">{progress}%</span>
-                  </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-stone-200">
-                    <div
-                      className="h-full rounded-full bg-blue-600 transition-all duration-300"
-                      style={{ width: `${progress}%` }}
-                    />
-                  </div>
-                </div>
-              ) : null}
-
-              {/* Action CTA */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div className="mt-6 pt-4 border-t border-stone-100">
                 <button
                   type="button"
-                  disabled={!entries.length || isProcessing}
+                  disabled={isProcessing}
                   onClick={() => void handleProcess()}
-                  className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-stone-900 px-6 py-3 text-sm font-semibold text-white shadow-subtle transition hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
+                  className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#E5322D] px-6 py-3.5 font-display text-base font-bold text-white shadow-lg shadow-red-600/20 transition hover:bg-[#c8231f] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isProcessing ? (
                     <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <Loader2 className="h-5 w-5 animate-spin" />
                       Processing…
                     </>
                   ) : (
                     <>
                       {buttonText}
-                      <ArrowRight className="h-4 w-4" />
+                      <ArrowRight className="h-5 w-5" />
                     </>
                   )}
                 </button>
               </div>
             </div>
-          )}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
