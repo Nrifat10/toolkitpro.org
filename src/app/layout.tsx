@@ -69,6 +69,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <head>
         <meta name="publisher" content={SITE_DOMAIN} />
+        <meta name="google-adsense-account" content="ca-pub-5354682107615551" />
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5354682107615551"
+          crossOrigin="anonymous"
+        />
       </head>
       <body className="flex min-h-screen flex-col bg-background font-sans text-stone-900 antialiased selection:bg-blue-100 selection:text-blue-900">
         <SiteHeader />
