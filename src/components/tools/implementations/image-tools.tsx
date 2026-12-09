@@ -1,13 +1,11 @@
 "use client";
 
 import imageCompression from "browser-image-compression";
-import { useRef, useState } from "react";
-// ui-shell kept only for the 3 tools incompatible with PremiumToolCard
-import { PrimaryButton, ToolSurface } from "../ui-shell";
+import { useEffect, useRef, useState } from "react";
+import { Download, Pipette } from "lucide-react";
+import { CopyButton, Field, PrimaryButton, ToolSurface } from "../ui-shell";
 import PremiumToolCard from "@/components/PremiumToolCard";
 import * as QRCode from "qrcode";
-
-// ─── Shared helper ─────────────────────────────────────────────────────────────
 
 function downloadUrl(url: string, name: string) {
   const a = document.createElement("a");
@@ -16,7 +14,6 @@ function downloadUrl(url: string, name: string) {
   a.click();
 }
 
-/** Draw a bitmap onto a canvas and return a Blob. */
 async function bitmapToBlob(
   bmp: ImageBitmap,
   type: "image/jpeg" | "image/png",
@@ -27,15 +24,16 @@ async function bitmapToBlob(
   c.height = bmp.height;
   const ctx = c.getContext("2d");
   if (!ctx) throw new Error("Canvas unsupported");
-  if (fillWhite) { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); }
+  if (fillWhite) {
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, c.width, c.height);
+  }
   ctx.drawImage(bmp, 0, 0);
   bmp.close();
   return new Promise<Blob>((res, rej) =>
-    c.toBlob((b) => (b ? res(b) : rej(new Error("toBlob failed"))), type),
+    c.toBlob((b) => (b ? res(b) : rej(new Error("toBlob failed"))), type, 0.92),
   );
 }
-
-// ─── Tools ────────────────────────────────────────────────────────────────────
 
 export function ImageCompressor() {
   const [q, setQ] = useState(0.75);
@@ -43,11 +41,10 @@ export function ImageCompressor() {
   return (
     <PremiumToolCard
       title="Compress Image"
-      description="Reduce image file size while preserving quality."
+      description="Shrink JPG, PNG, or WebP file weight while keeping visuals crisp."
       buttonText="Compress Image"
       accept="image/*"
       accentColor="blue"
-      features={["Secure & Private", "Lightning Fast", "100% Free"]}
       onProcess={async (file) => {
         const f = file as File;
         const out = await imageCompression(f, {
@@ -55,23 +52,29 @@ export function ImageCompressor() {
           initialQuality: q,
           useWebWorker: true,
         });
+        const url = URL.createObjectURL(out);
         return {
-          downloadUrl: URL.createObjectURL(out),
+          downloadUrl: url,
+          previewUrl: url,
           fileName: "toolkitpro-compressed.jpg",
           originalSize: f.size,
           outputSize: out.size,
         };
       }}
     >
-      <div className="space-y-1">
-        <div className="flex justify-between text-xs font-semibold text-slate-600">
-          <span>JPEG quality</span>
-          <span>{Math.round(q * 100)}%</span>
+      <div className="space-y-1.5">
+        <div className="flex justify-between text-xs font-semibold text-stone-700">
+          <span>Output quality</span>
+          <span className="font-mono">{Math.round(q * 100)}%</span>
         </div>
         <input
-          type="range" min={0.4} max={0.95} step={0.05} value={q}
+          type="range"
+          min={0.35}
+          max={0.95}
+          step={0.05}
+          value={q}
           onChange={(e) => setQ(Number(e.target.value))}
-          className="w-full accent-blue-500"
+          className="w-full"
         />
       </div>
     </PremiumToolCard>
@@ -79,22 +82,21 @@ export function ImageCompressor() {
 }
 
 export function ImageResizer() {
-  const [w, setW] = useState("800");
+  const [w, setW] = useState("1200");
 
   return (
     <PremiumToolCard
       title="Resize Image"
-      description="Resize to a target width, preserving aspect ratio."
+      description="Scale to a target pixel width while preserving the original aspect ratio."
       buttonText="Resize Image"
       accept="image/*"
       accentColor="emerald"
-      features={["Secure & Private", "Lightning Fast", "100% Free"]}
       onProcess={async (file) => {
         const f = file as File;
-        const width = parseInt(w, 10) || 800;
+        const width = Math.max(16, parseInt(w, 10) || 1200);
         const bmp = await createImageBitmap(f);
         const ratio = width / bmp.width;
-        const height = Math.round(bmp.height * ratio);
+        const height = Math.max(1, Math.round(bmp.height * ratio));
         const c = document.createElement("canvas");
         c.width = width;
         c.height = height;
@@ -103,24 +105,37 @@ export function ImageResizer() {
         ctx.drawImage(bmp, 0, 0, width, height);
         bmp.close();
         const blob = await new Promise<Blob>((res, rej) =>
-          c.toBlob((b) => (b ? res(b) : rej(new Error("toBlob failed"))), "image/jpeg", 0.9),
+          c.toBlob((b) => (b ? res(b) : rej(new Error("toBlob failed"))), "image/jpeg", 0.92),
         );
+        const url = URL.createObjectURL(blob);
         return {
-          downloadUrl: URL.createObjectURL(blob),
-          fileName: "toolkitpro-resized.jpg",
+          downloadUrl: url,
+          previewUrl: url,
+          fileName: `resized-${width}x${height}.jpg`,
           originalSize: f.size,
           outputSize: blob.size,
           stats: [{ label: "Dimensions", value: `${width} × ${height} px` }],
         };
       }}
     >
-      <div className="space-y-1">
-        <label className="text-xs font-semibold text-slate-600">Target width (px)</label>
-        <input
-          value={w}
-          onChange={(e) => setW(e.target.value)}
-          className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-        />
+      <div className="space-y-2">
+        <Field label="Target Width (px)">
+          <input type="number" min={16} max={8000} value={w} onChange={(e) => setW(e.target.value)} className="w-full font-mono" />
+        </Field>
+        <div className="flex flex-wrap gap-1.5">
+          {["400", "800", "1200", "1920"].map((preset) => (
+            <button
+              key={preset}
+              type="button"
+              onClick={() => setW(preset)}
+              className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
+                w === preset ? "bg-stone-900 text-white" : "border border-stone-200 bg-white text-stone-700"
+              }`}
+            >
+              {preset}px
+            </button>
+          ))}
+        </div>
       </div>
     </PremiumToolCard>
   );
@@ -129,36 +144,39 @@ export function ImageResizer() {
 export function ImageCropper() {
   const [l, setL] = useState(0);
   const [t, setT] = useState(0);
-  const [cw, setCw] = useState(200);
-  const [ch, setCh] = useState(200);
+  const [cw, setCw] = useState(400);
+  const [ch, setCh] = useState(400);
 
   return (
     <PremiumToolCard
       title="Crop Image"
-      description="Crop your image to exact pixel coordinates."
+      description="Crop an image to exact pixel coordinates and export as lossless PNG."
       buttonText="Crop & Download PNG"
       accept="image/*"
       accentColor="violet"
-      features={["Pixel Precise", "Lightning Fast", "100% Free"]}
       onProcess={async (file) => {
         const f = file as File;
         const bmp = await createImageBitmap(f);
+        const safeW = Math.max(1, Math.min(cw, bmp.width - Math.max(0, l)));
+        const safeH = Math.max(1, Math.min(ch, bmp.height - Math.max(0, t)));
         const c = document.createElement("canvas");
-        c.width = cw;
-        c.height = ch;
+        c.width = safeW;
+        c.height = safeH;
         const ctx = c.getContext("2d");
         if (!ctx) throw new Error("Canvas unsupported");
-        ctx.drawImage(bmp, l, t, cw, ch, 0, 0, cw, ch);
+        ctx.drawImage(bmp, Math.max(0, l), Math.max(0, t), safeW, safeH, 0, 0, safeW, safeH);
         bmp.close();
         const blob = await new Promise<Blob>((res, rej) =>
           c.toBlob((b) => (b ? res(b) : rej(new Error("toBlob failed"))), "image/png"),
         );
+        const url = URL.createObjectURL(blob);
         return {
-          downloadUrl: URL.createObjectURL(blob),
+          downloadUrl: url,
+          previewUrl: url,
           fileName: "toolkitpro-crop.png",
           originalSize: f.size,
           outputSize: blob.size,
-          stats: [{ label: "Crop size", value: `${cw} × ${ch} px` }],
+          stats: [{ label: "Crop size", value: `${safeW} × ${safeH} px` }],
         };
       }}
     >
@@ -171,15 +189,9 @@ export function ImageCropper() {
             ["Height (px)", ch, setCh],
           ] as [string, number, (n: number) => void][]
         ).map(([label, val, set]) => (
-          <div key={label} className="space-y-1">
-            <label className="text-xs font-semibold text-slate-600">{label}</label>
-            <input
-              type="number"
-              value={val}
-              onChange={(e) => set(+e.target.value)}
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-            />
-          </div>
+          <Field key={label} label={label}>
+            <input type="number" min={0} value={val} onChange={(e) => set(+e.target.value)} className="w-full font-mono" />
+          </Field>
         ))}
       </div>
     </PremiumToolCard>
@@ -189,18 +201,19 @@ export function ImageCropper() {
 export const PngToJpg = () => (
   <PremiumToolCard
     title="PNG → JPG"
-    description="Convert PNG images to JPG format. Transparency becomes white."
+    description="Convert PNG images to lightweight JPG format (transparency becomes white)."
     buttonText="Convert to JPG"
-    accept="image/png"
+    accept="image/png,.png"
     accentColor="blue"
-    features={["Secure & Private", "Lightning Fast", "100% Free"]}
     onProcess={async (file) => {
       const f = file as File;
       const bmp = await createImageBitmap(f);
       const blob = await bitmapToBlob(bmp, "image/jpeg", true);
+      const url = URL.createObjectURL(blob);
       return {
-        downloadUrl: URL.createObjectURL(blob),
-        fileName: "toolkitpro.jpg",
+        downloadUrl: url,
+        previewUrl: url,
+        fileName: "converted.jpg",
         originalSize: f.size,
         outputSize: blob.size,
       };
@@ -211,18 +224,19 @@ export const PngToJpg = () => (
 export const JpgToPng = () => (
   <PremiumToolCard
     title="JPG → PNG"
-    description="Convert JPG images to lossless PNG format."
+    description="Convert JPG photos into lossless PNG format."
     buttonText="Convert to PNG"
-    accept="image/jpeg"
+    accept="image/jpeg,.jpg,.jpeg"
     accentColor="emerald"
-    features={["Secure & Private", "Lightning Fast", "100% Free"]}
     onProcess={async (file) => {
       const f = file as File;
       const bmp = await createImageBitmap(f);
       const blob = await bitmapToBlob(bmp, "image/png");
+      const url = URL.createObjectURL(blob);
       return {
-        downloadUrl: URL.createObjectURL(blob),
-        fileName: "toolkitpro.png",
+        downloadUrl: url,
+        previewUrl: url,
+        fileName: "converted.png",
         originalSize: f.size,
         outputSize: blob.size,
       };
@@ -233,18 +247,19 @@ export const JpgToPng = () => (
 export const WebpConverter = () => (
   <PremiumToolCard
     title="WebP → PNG"
-    description="Convert WebP images to universally supported PNG."
+    description="Convert WebP images into universally compatible PNG files."
     buttonText="Convert to PNG"
-    accept="image/webp"
+    accept="image/webp,.webp"
     accentColor="violet"
-    features={["Secure & Private", "Lightning Fast", "100% Free"]}
     onProcess={async (file) => {
       const f = file as File;
       const bmp = await createImageBitmap(f);
       const blob = await bitmapToBlob(bmp, "image/png");
+      const url = URL.createObjectURL(blob);
       return {
-        downloadUrl: URL.createObjectURL(blob),
-        fileName: "toolkitpro.png",
+        downloadUrl: url,
+        previewUrl: url,
+        fileName: "converted.png",
         originalSize: f.size,
         outputSize: blob.size,
       };
@@ -253,106 +268,137 @@ export const WebpConverter = () => (
 );
 
 export function ImageToBase64() {
-  const [out, setOut] = useState("");
-
   return (
-    <div>
-      <PremiumToolCard
-        title="Image to Base64"
-        description="Convert any image to a Base64-encoded data URL string."
-        buttonText="Convert to Base64"
-        accept="image/*"
-        accentColor="amber"
-        features={["Secure & Private", "Instant", "100% Free"]}
-        onProcess={async (file) => {
-          const f = file as File;
-          const b64 = await new Promise<string>((res, rej) => {
-            const r = new FileReader();
-            r.onload = () => res(String(r.result));
-            r.onerror = rej;
-            r.readAsDataURL(f);
-          });
-          setOut(b64);
-          const blob = new Blob([b64], { type: "text/plain" });
-          return {
-            downloadUrl: URL.createObjectURL(blob),
-            fileName: "toolkitpro-base64.txt",
-            originalSize: f.size,
-            outputSize: blob.size,
-            stats: [{ label: "Characters", value: b64.length.toLocaleString() }],
-          };
-        }}
-      />
-      {out && (
-        <textarea
-          readOnly
-          value={out}
-          rows={4}
-          className="mt-3 w-full rounded-xl border border-slate-200 px-3 py-2 font-mono text-xs"
-        />
-      )}
-    </div>
+    <PremiumToolCard
+      title="Image to Base64"
+      description="Encode any image into a copy-ready Base64 data URL string for HTML or CSS."
+      buttonText="Encode to Base64"
+      accept="image/*"
+      accentColor="amber"
+      onProcess={async (file) => {
+        const f = file as File;
+        const b64 = await new Promise<string>((res, rej) => {
+          const r = new FileReader();
+          r.onload = () => res(String(r.result));
+          r.onerror = rej;
+          r.readAsDataURL(f);
+        });
+        const blob = new Blob([b64], { type: "text/plain" });
+        return {
+          downloadUrl: URL.createObjectURL(blob),
+          fileName: "image-base64.txt",
+          previewUrl: b64,
+          previewText: b64,
+          originalSize: f.size,
+          outputSize: blob.size,
+          stats: [{ label: "Characters", value: b64.length.toLocaleString() }],
+        };
+      }}
+    />
   );
 }
 
 export function Base64ToImage() {
-  const [src, setSrc] = useState<string | null>(null);
+  const [raw, setRaw] = useState("");
+  const [dims, setDims] = useState<string>("");
+
+  const trimmed = raw.trim();
+  const src = trimmed
+    ? trimmed.startsWith("data:image/")
+      ? trimmed
+      : `data:image/png;base64,${trimmed}`
+    : null;
+
   return (
-    <ToolSurface title="Base64 preview">
-      <textarea
-        placeholder="data:image/png;base64,..."
-        rows={3}
-        onChange={(e) => setSrc(e.target.value.trim())}
-        className="w-full rounded-xl border border-slate-200 px-3 py-2 font-mono text-xs"
-      />
-      {src?.startsWith("data:") ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt="" className="mt-4 max-h-64 rounded border" />
-      ) : null}
-      {src?.startsWith("data:") ? (
-        <PrimaryButton onClick={() => downloadUrl(src, "toolkitpro-decode.png")} className="mt-3">
-          Download
-        </PrimaryButton>
+    <ToolSurface title="Base64 to Image Decoder">
+      <Field label="Paste Base64 String or Data URL">
+        <textarea
+          value={raw}
+          placeholder="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA..."
+          rows={5}
+          onChange={(e) => {
+            setRaw(e.target.value);
+            setDims("");
+          }}
+          className="w-full font-mono text-xs"
+        />
+      </Field>
+      {src ? (
+        <div className="space-y-4 rounded-xl border border-stone-200 bg-stone-50/70 p-4 text-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={src}
+            alt="Decoded Base64 preview"
+            onLoad={(e) =>
+              setDims(`${e.currentTarget.naturalWidth} × ${e.currentTarget.naturalHeight} px`)
+            }
+            className="mx-auto max-h-72 rounded-lg border border-stone-200 bg-white object-contain"
+          />
+          {dims ? <p className="font-mono text-xs text-stone-500">Dimensions: {dims}</p> : null}
+          <PrimaryButton onClick={() => downloadUrl(src, "decoded-image.png")}>
+            <Download className="h-4 w-4" />
+            Download Image
+          </PrimaryButton>
+        </div>
       ) : null}
     </ToolSurface>
   );
 }
 
 export function FaviconGenerator() {
+  const [size, setSize] = useState(64);
   return (
     <PremiumToolCard
       title="Favicon Generator"
-      description="Convert any image into a centered 64×64 PNG favicon."
+      description="Convert any square or rectangular logo into a crisp PNG favicon."
       buttonText="Generate Favicon"
       accept="image/*"
       accentColor="orange"
-      features={["Secure & Private", "Lightning Fast", "100% Free"]}
       onProcess={async (file) => {
         const f = file as File;
         const bmp = await createImageBitmap(f);
-        const s = 64;
         const c = document.createElement("canvas");
-        c.width = s;
-        c.height = s;
+        c.width = size;
+        c.height = size;
         const ctx = c.getContext("2d");
         if (!ctx) throw new Error("Canvas unsupported");
-        const scale = Math.max(s / bmp.width, s / bmp.height);
+        const scale = Math.max(size / bmp.width, size / bmp.height);
         const w = bmp.width * scale;
         const h = bmp.height * scale;
-        ctx.drawImage(bmp, (s - w) / 2, (s - h) / 2, w, h);
+        ctx.drawImage(bmp, (size - w) / 2, (size - h) / 2, w, h);
         bmp.close();
         const blob = await new Promise<Blob>((res, rej) =>
           c.toBlob((b) => (b ? res(b) : rej(new Error("toBlob failed"))), "image/png"),
         );
+        const url = URL.createObjectURL(blob);
         return {
-          downloadUrl: URL.createObjectURL(blob),
-          fileName: "favicon-64.png",
+          downloadUrl: url,
+          previewUrl: url,
+          fileName: `favicon-${size}x${size}.png`,
           originalSize: f.size,
           outputSize: blob.size,
-          stats: [{ label: "Output size", value: "64 × 64 px" }],
+          stats: [{ label: "Output size", value: `${size} × ${size} px` }],
         };
       }}
-    />
+    >
+      <div>
+        <label className="mb-1.5 block text-xs font-semibold text-stone-600">Favicon size</label>
+        <div className="flex gap-2">
+          {[32, 64, 180, 512].map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => setSize(s)}
+              className={`flex-1 rounded-lg border py-2 text-xs font-bold ${
+                size === s ? "border-stone-900 bg-stone-900 text-white" : "border-stone-200 bg-white text-stone-700"
+              }`}
+            >
+              {s}px
+            </button>
+          ))}
+        </div>
+      </div>
+    </PremiumToolCard>
   );
 }
 
@@ -362,11 +408,10 @@ export function ImageFlipper() {
   return (
     <PremiumToolCard
       title="Flip Image"
-      description="Flip your image horizontally or vertically."
+      description="Mirror your image horizontally or vertically with zero quality loss."
       buttonText="Flip Image"
       accept="image/*"
       accentColor="cyan"
-      features={["Secure & Private", "Lightning Fast", "100% Free"]}
       onProcess={async (file) => {
         const f = file as File;
         const bmp = await createImageBitmap(f);
@@ -387,8 +432,10 @@ export function ImageFlipper() {
         const blob = await new Promise<Blob>((res, rej) =>
           c.toBlob((b) => (b ? res(b) : rej(new Error("toBlob failed"))), "image/png"),
         );
+        const url = URL.createObjectURL(blob);
         return {
-          downloadUrl: URL.createObjectURL(blob),
+          downloadUrl: url,
+          previewUrl: url,
           fileName: "toolkitpro-flip.png",
           originalSize: f.size,
           outputSize: blob.size,
@@ -396,16 +443,24 @@ export function ImageFlipper() {
         };
       }}
     >
-      <div className="space-y-1">
-        <label className="text-xs font-semibold text-slate-600">Flip direction</label>
-        <select
-          value={mode}
-          onChange={(e) => setMode(e.target.value as "h" | "v")}
-          className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-        >
-          <option value="h">Horizontal</option>
-          <option value="v">Vertical</option>
-        </select>
+      <div className="flex gap-2">
+        {(
+          [
+            ["h", "Horizontal Mirror"],
+            ["v", "Vertical Flip"],
+          ] as const
+        ).map(([val, label]) => (
+          <button
+            key={val}
+            type="button"
+            onClick={() => setMode(val)}
+            className={`flex-1 rounded-xl border py-2.5 text-xs font-bold ${
+              mode === val ? "border-stone-900 bg-stone-900 text-white" : "border-stone-200 bg-white text-stone-700"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
       </div>
     </PremiumToolCard>
   );
@@ -417,19 +472,18 @@ export function ImageRotator() {
   return (
     <PremiumToolCard
       title="Rotate Image"
-      description="Rotate your image by 90°, 180°, or 270°."
+      description="Rotate photos clockwise by 90°, 180°, or 270° cleanly."
       buttonText="Rotate Image"
       accept="image/*"
       accentColor="amber"
-      features={["Secure & Private", "Lightning Fast", "100% Free"]}
       onProcess={async (file) => {
         const f = file as File;
         const bmp = await createImageBitmap(f);
         const rad = (deg * Math.PI) / 180;
         const sin = Math.abs(Math.sin(rad));
         const cos = Math.abs(Math.cos(rad));
-        const w = bmp.width * cos + bmp.height * sin;
-        const h = bmp.width * sin + bmp.height * cos;
+        const w = Math.round(bmp.width * cos + bmp.height * sin);
+        const h = Math.round(bmp.width * sin + bmp.height * cos);
         const c = document.createElement("canvas");
         c.width = w;
         c.height = h;
@@ -442,26 +496,30 @@ export function ImageRotator() {
         const blob = await new Promise<Blob>((res, rej) =>
           c.toBlob((b) => (b ? res(b) : rej(new Error("toBlob failed"))), "image/png"),
         );
+        const url = URL.createObjectURL(blob);
         return {
-          downloadUrl: URL.createObjectURL(blob),
-          fileName: "toolkitpro-rot.png",
+          downloadUrl: url,
+          previewUrl: url,
+          fileName: "toolkitpro-rotated.png",
           originalSize: f.size,
           outputSize: blob.size,
           stats: [{ label: "Rotated", value: `${deg}°` }],
         };
       }}
     >
-      <div className="space-y-1">
-        <label className="text-xs font-semibold text-slate-600">Rotation angle</label>
-        <select
-          value={deg}
-          onChange={(e) => setDeg(Number(e.target.value))}
-          className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-        >
-          <option value={90}>90°</option>
-          <option value={180}>180°</option>
-          <option value={270}>270°</option>
-        </select>
+      <div className="flex gap-2">
+        {[90, 180, 270].map((a) => (
+          <button
+            key={a}
+            type="button"
+            onClick={() => setDeg(a)}
+            className={`flex-1 rounded-xl border py-2.5 text-sm font-bold ${
+              deg === a ? "border-stone-900 bg-stone-900 text-white" : "border-stone-200 bg-white text-stone-700"
+            }`}
+          >
+            {a}°
+          </button>
+        ))}
       </div>
     </PremiumToolCard>
   );
@@ -469,7 +527,11 @@ export function ImageRotator() {
 
 export function ColorPickImage() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [hex, setHex] = useState("#000000");
+  const [hasImg, setHasImg] = useState(false);
+  const [hex, setHex] = useState("#E5322D");
+  const [rgbStr, setRgbStr] = useState("rgb(229, 50, 45)");
+  const [history, setHistory] = useState<string[]>([]);
+
   const onFile = (files: FileList | null) => {
     const f = files?.[0];
     if (!f) return;
@@ -478,29 +540,80 @@ export function ColorPickImage() {
       if (!c) return;
       const ctx = c.getContext("2d");
       if (!ctx) return;
-      const scale = Math.min(280 / bmp.width, 280 / bmp.height, 1);
-      c.width = bmp.width * scale;
-      c.height = bmp.height * scale;
+      const scale = Math.min(640 / bmp.width, 420 / bmp.height, 1);
+      c.width = Math.round(bmp.width * scale);
+      c.height = Math.round(bmp.height * scale);
       ctx.drawImage(bmp, 0, 0, c.width, c.height);
       bmp.close();
+      setHasImg(true);
     });
   };
+
   const pick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const c = canvasRef.current;
     if (!c) return;
     const ctx = c.getContext("2d");
     if (!ctx) return;
-    const x = e.nativeEvent.offsetX;
-    const y = e.nativeEvent.offsetY;
+    const rect = c.getBoundingClientRect();
+    const x = Math.floor(((e.clientX - rect.left) / rect.width) * c.width);
+    const y = Math.floor(((e.clientY - rect.top) / rect.height) * c.height);
     const px = ctx.getImageData(x, y, 1, 1).data;
-    const r = px[0]; const g = px[1]; const b = px[2];
-    setHex("#" + [r, g, b].map((n) => n.toString(16).padStart(2, "0")).join(""));
+    const [r, g, b] = [px[0], px[1], px[2]];
+    const nextHex = "#" + [r, g, b].map((n) => n.toString(16).padStart(2, "0")).join("").toUpperCase();
+    setHex(nextHex);
+    setRgbStr(`rgb(${r}, ${g}, ${b})`);
+    setHistory((prev) => [nextHex, ...prev.filter((h) => h !== nextHex)].slice(0, 8));
   };
+
   return (
-    <ToolSurface title="Pick color">
-      <input type="file" accept="image/*" onChange={(e) => onFile(e.target.files)} className="block w-full text-sm file:rounded-lg file:border-0 file:bg-sky-50 file:px-3 file:py-2" />
-      <canvas ref={canvasRef} onClick={pick} className="mt-4 max-w-full cursor-crosshair rounded border" />
-      <p className="mt-2 font-mono text-sm">{hex}</p>
+    <ToolSurface title="Image Color Picker & Palette Eyedropper">
+      <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-stone-300 bg-stone-50/70 px-4 py-5 text-sm font-semibold text-stone-700 transition hover:border-[#E5322D] hover:bg-white">
+        <Pipette className="h-4 w-4 text-[#E5322D]" />
+        {hasImg ? "Upload a different image" : "Upload an image to sample pixel colors"}
+        <input type="file" accept="image/*" onChange={(e) => onFile(e.target.files)} className="hidden" />
+      </label>
+
+      <div className="grid gap-5 md:grid-cols-12">
+        <div className="flex items-center justify-center rounded-xl border border-stone-200 bg-stone-100/70 p-3 md:col-span-8">
+          <canvas
+            ref={canvasRef}
+            onClick={pick}
+            className={`max-h-[420px] max-w-full cursor-crosshair rounded-lg shadow-subtle ${hasImg ? "block" : "hidden"}`}
+          />
+          {!hasImg ? (
+            <p className="py-12 text-xs text-stone-500">Click anywhere on your uploaded image to sample exact HEX &amp; RGB values.</p>
+          ) : null}
+        </div>
+
+        <div className="space-y-3 md:col-span-4">
+          <div className="h-24 w-full rounded-xl border border-stone-200 shadow-subtle" style={{ backgroundColor: hex }} />
+          <div className="flex items-center justify-between rounded-xl border border-stone-200 bg-stone-50 px-3 py-2">
+            <span className="font-mono text-xs font-bold text-stone-900">{hex}</span>
+            <CopyButton text={hex} />
+          </div>
+          <div className="flex items-center justify-between rounded-xl border border-stone-200 bg-stone-50 px-3 py-2">
+            <span className="font-mono text-xs text-stone-700">{rgbStr}</span>
+            <CopyButton text={rgbStr} />
+          </div>
+          {history.length > 0 ? (
+            <div>
+              <p className="mb-1.5 text-[11px] font-semibold uppercase text-stone-500">Sampled Palette</p>
+              <div className="flex flex-wrap gap-1.5">
+                {history.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setHex(c)}
+                    title={c}
+                    className="h-7 w-7 rounded-lg border border-stone-300 shadow-subtle"
+                    style={{ backgroundColor: c }}
+                  />
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </div>
     </ToolSurface>
   );
 }
@@ -508,12 +621,11 @@ export function ColorPickImage() {
 export function ImageGrayscale() {
   return (
     <PremiumToolCard
-      title="Convert to Grayscale"
-      description="Remove all color from your image and save as PNG."
+      title="Image Grayscale"
+      description="Convert color photographs into crisp black-and-white PNGs."
       buttonText="Convert to Grayscale"
       accept="image/*"
       accentColor="indigo"
-      features={["Secure & Private", "Lightning Fast", "100% Free"]}
       onProcess={async (file) => {
         const f = file as File;
         const bmp = await createImageBitmap(f);
@@ -533,9 +645,11 @@ export function ImageGrayscale() {
         const blob = await new Promise<Blob>((res, rej) =>
           c.toBlob((b) => (b ? res(b) : rej(new Error("toBlob failed"))), "image/png"),
         );
+        const url = URL.createObjectURL(blob);
         return {
-          downloadUrl: URL.createObjectURL(blob),
-          fileName: "toolkitpro-gray.png",
+          downloadUrl: url,
+          previewUrl: url,
+          fileName: "toolkitpro-grayscale.png",
           originalSize: f.size,
           outputSize: blob.size,
         };
@@ -545,16 +659,15 @@ export function ImageGrayscale() {
 }
 
 export function RoundedImageMask() {
-  const [r, setR] = useState(24);
+  const [r, setR] = useState(32);
 
   return (
     <PremiumToolCard
       title="Rounded Corners PNG"
-      description="Add rounded corners to your image and export as transparent PNG."
+      description="Apply smooth rounded corners and export as a transparent PNG."
       buttonText="Apply Rounded Corners"
       accept="image/*"
       accentColor="rose"
-      features={["Secure & Private", "Lightning Fast", "100% Free"]}
       onProcess={async (file) => {
         const f = file as File;
         const bmp = await createImageBitmap(f);
@@ -583,8 +696,10 @@ export function RoundedImageMask() {
         const blob = await new Promise<Blob>((res, rej) =>
           c.toBlob((b) => (b ? res(b) : rej(new Error("toBlob failed"))), "image/png"),
         );
+        const url = URL.createObjectURL(blob);
         return {
-          downloadUrl: URL.createObjectURL(blob),
+          downloadUrl: url,
+          previewUrl: url,
           fileName: "toolkitpro-rounded.png",
           originalSize: f.size,
           outputSize: blob.size,
@@ -592,37 +707,124 @@ export function RoundedImageMask() {
         };
       }}
     >
-      <div className="space-y-1">
-        <label className="text-xs font-semibold text-slate-600">Corner radius (px)</label>
-        <input
-          type="number"
-          value={r}
-          onChange={(e) => setR(+e.target.value)}
-          className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-        />
-      </div>
+      <Field label={`Corner Radius (${r} px)`}>
+        <input type="range" min={4} max={240} value={r} onChange={(e) => setR(Number(e.target.value))} className="w-full" />
+      </Field>
     </PremiumToolCard>
   );
 }
 
 export function QrCodeGenerator() {
   const [text, setText] = useState("https://toolkitpro.org");
+  const [size, setSize] = useState(320);
+  const [fg, setFg] = useState("#111827");
+  const [bg, setBg] = useState("#ffffff");
+  const [ec, setEc] = useState<"L" | "M" | "Q" | "H">("M");
   const [dataUrl, setDataUrl] = useState<string | null>(null);
-  const gen = async () => {
-    const url = await QRCode.toDataURL(text, { width: 240, margin: 2, errorCorrectionLevel: "M" });
-    setDataUrl(url);
+  const [svgStr, setSvgStr] = useState<string>("");
+
+  useEffect(() => {
+    let active = true;
+    if (!text.trim()) {
+      setDataUrl(null);
+      setSvgStr("");
+      return;
+    }
+    const opts = {
+      width: size,
+      margin: 2,
+      errorCorrectionLevel: ec,
+      color: { dark: fg, light: bg },
+    };
+    Promise.all([
+      QRCode.toDataURL(text, opts),
+      QRCode.toString(text, { ...opts, type: "svg" }),
+    ])
+      .then(([png, svg]) => {
+        if (!active) return;
+        setDataUrl(png);
+        setSvgStr(svg);
+      })
+      .catch(() => {
+        if (active) setDataUrl(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [text, size, fg, bg, ec]);
+
+  const downloadSvg = () => {
+    if (!svgStr) return;
+    const blob = new Blob([svgStr], { type: "image/svg+xml" });
+    const url = URL.createObjectURL(blob);
+    downloadUrl(url, "toolkitpro-qr.svg");
+    URL.revokeObjectURL(url);
   };
+
   return (
-    <ToolSurface title="QR code">
-      <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
-      <PrimaryButton onClick={() => void gen()} className="mt-3">Generate</PrimaryButton>
-      {dataUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={dataUrl} alt="QR" className="mt-4 h-48 w-48 rounded border bg-white p-2" />
-      ) : null}
-      {dataUrl ? (
-        <PrimaryButton onClick={() => downloadUrl(dataUrl, "toolkitpro-qr.png")} className="mt-2">Download PNG</PrimaryButton>
-      ) : null}
+    <ToolSurface title="QR Code Generator (PNG & SVG)">
+      <div className="grid gap-6 md:grid-cols-12">
+        <div className="space-y-4 md:col-span-7">
+          <Field label="URL, Text, Wi-Fi or Contact Content">
+            <textarea
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              rows={3}
+              className="w-full font-mono text-sm"
+              placeholder="https://toolkitpro.org"
+            />
+          </Field>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <Field label="Size">
+              <select value={size} onChange={(e) => setSize(Number(e.target.value))} className="w-full">
+                <option value={256}>256px</option>
+                <option value={320}>320px</option>
+                <option value={512}>512px</option>
+                <option value={1024}>1024px</option>
+              </select>
+            </Field>
+            <Field label="Error Correction">
+              <select value={ec} onChange={(e) => setEc(e.target.value as typeof ec)} className="w-full">
+                <option value="L">Low (7%)</option>
+                <option value="M">Medium (15%)</option>
+                <option value="Q">Quartile (25%)</option>
+                <option value="H">High (30%)</option>
+              </select>
+            </Field>
+            <Field label="Foreground">
+              <input type="color" value={fg} onChange={(e) => setFg(e.target.value)} className="h-10 w-full cursor-pointer rounded-lg border border-stone-200 p-1" />
+            </Field>
+            <Field label="Background">
+              <input type="color" value={bg} onChange={(e) => setBg(e.target.value)} className="h-10 w-full cursor-pointer rounded-lg border border-stone-200 p-1" />
+            </Field>
+          </div>
+        </div>
+
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-stone-200 bg-stone-50/80 p-5 md:col-span-5">
+          {dataUrl ? (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={dataUrl} alt="Generated QR code" className="h-48 w-48 rounded-xl border border-stone-200 bg-white p-2 shadow-subtle" />
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
+                <PrimaryButton onClick={() => downloadUrl(dataUrl, "toolkitpro-qr.png")}>
+                  <Download className="h-4 w-4" />
+                  PNG
+                </PrimaryButton>
+                <button
+                  type="button"
+                  onClick={downloadSvg}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-50"
+                >
+                  <Download className="h-4 w-4" />
+                  SVG
+                </button>
+              </div>
+            </>
+          ) : (
+            <p className="text-xs text-stone-500">Enter text or a URL to generate a live QR code.</p>
+          )}
+        </div>
+      </div>
     </ToolSurface>
   );
 }

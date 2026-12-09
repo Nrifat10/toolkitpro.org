@@ -15,6 +15,7 @@ const COMPANY_LINKS = [
 const LEGAL_LINKS = [
   { href: "/privacy", label: "Privacy Policy" },
   { href: "/terms", label: "Terms of Use" },
+  { href: "/disclaimer", label: "Disclaimer" },
 ] as const;
 
 function SocialIcon({ icon }: { icon: "x" | "linkedin" }) {

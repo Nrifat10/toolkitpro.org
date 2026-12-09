@@ -19,6 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/releases", freq: "monthly" as const, priority: 0.5 },
     { path: "/privacy", freq: "yearly" as const, priority: 0.3 },
     { path: "/terms", freq: "yearly" as const, priority: 0.3 },
+    { path: "/disclaimer", freq: "yearly" as const, priority: 0.3 },
   ].map(({ path, freq, priority }) => ({
     url: `${SITE_URL}${path}`,
     lastModified: lastMod,

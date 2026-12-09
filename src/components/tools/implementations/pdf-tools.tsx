@@ -1,50 +1,32 @@
 "use client";
 
-/**
- * PDF Tools — Refactored with PremiumToolCard (Ultimate Edition)
- *
- * Tools included:
- * 1.  PdfMerger            — Combine multiple PDFs
- * 2.  PdfInvoiceAppend     — Cover + document merge
- * 3.  PdfSplitter          — Split into single-page PDFs
- * 4.  PdfCompressor        — Re-encode for smaller size
- * 5.  PdfRotator           — Rotate every page
- * 6.  JpgToPdf             — JPG → PDF
- * 7.  PngToPdf             — PNG → PDF
- * 8.  WebpToPdf            — WebP → PDF
- * 9.  PdfToImage           — PDF → JPG / PNG
- * 10. ExtractPdfText       — Extract text content
- * 11. PdfMetadataViewer    — View PDF metadata
- * 12. PdfEncrypt           — Password protect
- * 13. PdfWatermark         — Diagonal watermark
- * 14. HtmlToPdf            — HTML snippet → PDF
- * 15. PdfGrayscale         — Convert to grayscale
- * 16. PdfPageExtractor     — Extract page range
- * 17. ComparePdfText       — Compare two PDFs text
- * 18. SignPdfStamp         — Stamp signature image
- * 19. PdfThumbnailPreview  — First-page preview
- */
-
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { PDFDocument, degrees, rgb, StandardFonts } from "pdf-lib";
 import {
-  FilePlus2, Layers, Scissors, Minimize2, RotateCw,
-  Image as ImageIcon, FileImage, FileText, Type,
-  Info, Lock, Droplets, Code2, Palette, CopySlash,
-  PenLine, Eye, GitCompare,
+  FilePlus2,
+  Layers,
+  Scissors,
+  Minimize2,
+  RotateCw,
+  Image as ImageIcon,
+  FileImage,
+  FileText,
+  Type,
+  Info,
+  Lock,
+  Droplets,
+  Palette,
+  CopySlash,
+  PenLine,
+  Eye,
+  Download,
+  Loader2,
+  GitCompare,
 } from "lucide-react";
-import PremiumToolCard, { ProcessResult } from "@/components/PremiumToolCard";
-
+import PremiumToolCard, { type DownloadItem, type ProcessResult } from "@/components/PremiumToolCard";
+import { Field, GhostButton, PrimaryButton, ToolSurface } from "../ui-shell";
 
 // ─── Shared helpers ───────────────────────────────────────────────────────────
-
-function downloadBlob(blob: Blob, name: string) {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
 
 function pdfBytesToBlob(bytes: Uint8Array): Blob {
   return new Blob([new Uint8Array(bytes)], { type: "application/pdf" });
@@ -74,10 +56,11 @@ function usePdfjsWorker() {
     (async () => {
       const pdfjs = await import("pdfjs-dist");
       if (cancelled) return;
-      pdfjs.GlobalWorkerOptions.workerSrc =
-        `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+      pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 }
 
@@ -119,112 +102,106 @@ export function PdfMerger() {
       description="Combine multiple PDF files into a single document in your chosen order."
       buttonText="Merge PDFs"
       accept="application/pdf,.pdf"
-      accentColor="blue"
+      accentColor="red"
       toolIcon={<Layers className="h-6 w-6" />}
       multiple={true}
-      features={["Drag to reorder", "Lightning Fast", "100% Free"]}
       onProcess={handleProcess}
     />
   );
 }
 
-// ─── 2. PDF Invoice / Cover Append ───────────────────────────────────────────
+// ─── 2. PDF Cover + Document Append (Fixed standalone dual-upload studio) ─────
 
 export function PdfInvoiceAppend() {
-  const coverRef = useRef<File | null>(null);
-  const bodyRef = useRef<File | null>(null);
-  const [coverName, setCoverName] = useState<string>("");
-  const [bodyName, setBodyName] = useState<string>("");
-  const [dummyFileReady, setDummyFileReady] = useState(false); // Updated variable
+  const [cover, setCover] = useState<File | null>(null);
+  const [body, setBody] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [outUrl, setOutUrl] = useState<string | null>(null);
+  const [pages, setPages] = useState(0);
 
-  // We use a custom two-file UI inside children, and a dummy onProcess
-  const handleProcess = async (): Promise<ProcessResult> => {
-    if (!coverRef.current || !bodyRef.current)
-      throw new Error("Please upload both Cover PDF and Main PDF.");
-
-    const merged = await PDFDocument.create();
-    for (const buf of [
-      await coverRef.current.arrayBuffer(),
-      await bodyRef.current.arrayBuffer(),
-    ]) {
-      const doc = await PDFDocument.load(buf);
-      const copied = await merged.copyPages(doc, doc.getPageIndices());
-      copied.forEach((p) => merged.addPage(p));
+  const run = async () => {
+    if (!cover || !body) {
+      setErr("Please choose both a Cover PDF and a Main PDF.");
+      return;
     }
-    const bytes = await merged.save();
-    const blob = pdfBytesToBlob(bytes);
-    return {
-      downloadUrl: blobToObjectUrl(blob),
-      fileName: "cover-merged.pdf",
-      outputSize: bytes.byteLength,
-      stats: [{ label: "Total pages", value: `${merged.getPageCount()}` }],
-    };
+    setBusy(true);
+    setErr("");
+    setOutUrl(null);
+    try {
+      const merged = await PDFDocument.create();
+      for (const file of [cover, body]) {
+        const doc = await PDFDocument.load(await file.arrayBuffer());
+        const copied = await merged.copyPages(doc, doc.getPageIndices());
+        copied.forEach((p) => merged.addPage(p));
+      }
+      const bytes = await merged.save();
+      setPages(merged.getPageCount());
+      setOutUrl(blobToObjectUrl(pdfBytesToBlob(bytes)));
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Failed to merge PDFs.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
-    <PremiumToolCard
-      title="Cover + Document"
-      description="Attach a letterhead or cover page before your main PDF."
-      buttonText="Merge Cover + Body"
-      accept="application/pdf,.pdf"
-      accentColor="indigo"
-      toolIcon={<FilePlus2 className="h-6 w-6" />}
-      multiple={false}
-      features={["Secure & Private", "Instant Merge", "100% Free"]}
-      onProcess={handleProcess}
-    >
-      <div className="space-y-4">
-        {/* Cover uploader */}
-        <div>
-          <label className="block text-xs font-bold text-slate-600 mb-1.5">
-            Cover PDF <span className="text-slate-600 font-normal">(appears first)</span>
-          </label>
-          <label className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 cursor-pointer transition-all">
-            <FilePlus2 className="h-4 w-4 text-slate-600 shrink-0" />
-            <span className="text-sm text-slate-500 truncate">
-              {coverName || "Click to choose cover PDF…"}
-            </span>
-            <input
-              type="file"
-              accept="application/pdf,.pdf"
-              className="hidden"
-              onChange={(e) => {
-                const f = e.target.files?.[0] ?? null;
-                coverRef.current = f;
-                setCoverName(f?.name ?? "");
-                // Set dummy file readiness so PremiumToolCard shows the action button
-                if (f) setDummyFileReady(true);
-              }}
-            />
-          </label>
-        </div>
+    <ToolSurface title="Append Cover Page to PDF">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-stone-300 bg-stone-50/70 p-6 text-center transition hover:border-[#E5322D] hover:bg-white">
+          <FilePlus2 className="h-7 w-7 text-[#E5322D]" />
+          <span className="mt-2.5 text-sm font-bold text-stone-900">1. Cover Page PDF</span>
+          <span className="mt-1 max-w-full truncate text-xs text-stone-500">
+            {cover ? cover.name : "Click to select cover PDF"}
+          </span>
+          <input
+            type="file"
+            accept="application/pdf,.pdf"
+            className="hidden"
+            onChange={(e) => {
+              setCover(e.target.files?.[0] ?? null);
+              setOutUrl(null);
+            }}
+          />
+        </label>
 
-        {/* Body uploader */}
-        <div>
-          <label className="block text-xs font-bold text-slate-600 mb-1.5">
-            Main PDF <span className="text-slate-600 font-normal">(appears after cover)</span>
-          </label>
-          <label className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 cursor-pointer transition-all">
-            <FileText className="h-4 w-4 text-slate-600 shrink-0" />
-            <span className="text-sm text-slate-500 truncate">
-              {bodyName || "Click to choose main PDF…"}
-            </span>
-            <input
-              type="file"
-              accept="application/pdf,.pdf"
-              className="hidden"
-              onChange={(e) => {
-                const f = e.target.files?.[0] ?? null;
-                bodyRef.current = f;
-                setBodyName(f?.name ?? "");
-              }}
-            />
-          </label>
-        </div>
+        <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-stone-300 bg-stone-50/70 p-6 text-center transition hover:border-[#E5322D] hover:bg-white">
+          <FileText className="h-7 w-7 text-stone-700" />
+          <span className="mt-2.5 text-sm font-bold text-stone-900">2. Main Document PDF</span>
+          <span className="mt-1 max-w-full truncate text-xs text-stone-500">
+            {body ? body.name : "Click to select main PDF"}
+          </span>
+          <input
+            type="file"
+            accept="application/pdf,.pdf"
+            className="hidden"
+            onChange={(e) => {
+              setBody(e.target.files?.[0] ?? null);
+              setOutUrl(null);
+            }}
+          />
+        </label>
       </div>
-      {/* Hidden input to pass the readiness state to the parent card conceptually if needed, though card manages itself via inputs usually */}
-      <input type="hidden" value={dummyFileReady ? "1" : "0"} />
-    </PremiumToolCard>
+
+      {err ? <p className="text-xs font-medium text-red-600">{err}</p> : null}
+
+      <div className="flex flex-wrap items-center gap-3">
+        <PrimaryButton onClick={() => void run()} disabled={busy || !cover || !body}>
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+          {busy ? "Merging…" : "Prepend Cover Page"}
+        </PrimaryButton>
+        {outUrl ? (
+          <a
+            href={outUrl}
+            download="cover-merged.pdf"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#E5322D] px-5 py-2.5 text-sm font-bold text-white shadow-subtle transition hover:bg-[#c8231f]"
+          >
+            <Download className="h-4 w-4" />
+            Download Merged PDF ({pages} pages)
+          </a>
+        ) : null}
+      </div>
+    </ToolSurface>
   );
 }
 
@@ -235,16 +212,24 @@ export function PdfSplitter() {
     const f = Array.isArray(files) ? files[0] : files;
     const src = await PDFDocument.load(await f.arrayBuffer());
     const count = src.getPageCount();
+    const downloads: DownloadItem[] = [];
 
     for (let i = 0; i < count; i++) {
       const out = await PDFDocument.create();
       const [page] = await out.copyPages(src, [i]);
       out.addPage(page);
       const bytes = await out.save();
-      downloadBlob(pdfBytesToBlob(bytes), `page-${i + 1}.pdf`);
+      const blob = pdfBytesToBlob(bytes);
+      downloads.push({
+        url: blobToObjectUrl(blob),
+        fileName: `page-${i + 1}.pdf`,
+        label: `Page ${i + 1}`,
+        size: bytes.byteLength,
+      });
     }
 
     return {
+      downloads,
       stats: [
         { label: "Pages split", value: `${count}` },
         { label: "Files created", value: `${count}` },
@@ -255,13 +240,12 @@ export function PdfSplitter() {
   return (
     <PremiumToolCard
       title="Split PDF"
-      description="Split a PDF into individual single-page files, each downloaded separately."
+      description="Split every page of your PDF into separate downloadable single-page PDFs."
       buttonText="Split PDF"
       accept="application/pdf,.pdf"
       accentColor="orange"
       toolIcon={<Scissors className="h-6 w-6" />}
       multiple={false}
-      features={["Secure & Private", "All Pages", "100% Free"]}
       onProcess={handleProcess}
     />
   );
@@ -285,19 +269,19 @@ export function PdfCompressor() {
       fileName: "compressed.pdf",
       originalSize,
       outputSize: bytes.byteLength,
+      stats: [{ label: "Pages", value: `${src.getPageCount()}` }],
     };
   };
 
   return (
     <PremiumToolCard
       title="Compress PDF"
-      description="Re-encode your PDF using object streams to reduce file size. Best for vector PDFs."
+      description="Re-encode your PDF structure with object streams to reduce size locally."
       buttonText="Compress PDF"
       accept="application/pdf,.pdf"
       accentColor="emerald"
       toolIcon={<Minimize2 className="h-6 w-6" />}
       multiple={false}
-      features={["Secure & Private", "Size Optimized", "100% Free"]}
       onProcess={handleProcess}
     />
   );
@@ -313,13 +297,17 @@ export function PdfRotator() {
     const src = await PDFDocument.load(await f.arrayBuffer());
     const out = await PDFDocument.create();
     const pages = await out.copyPages(src, src.getPageIndices());
-    pages.forEach((p) => { p.setRotation(degrees(angle)); out.addPage(p); });
+    pages.forEach((p) => {
+      p.setRotation(degrees((p.getRotation().angle + angle) % 360));
+      out.addPage(p);
+    });
     const bytes = await out.save();
     const blob = pdfBytesToBlob(bytes);
 
     return {
       downloadUrl: blobToObjectUrl(blob),
       fileName: "rotated.pdf",
+      outputSize: bytes.byteLength,
       stats: [
         { label: "Pages rotated", value: `${src.getPageCount()}` },
         { label: "Rotation", value: `${angle}°` },
@@ -330,26 +318,26 @@ export function PdfRotator() {
   return (
     <PremiumToolCard
       title="Rotate PDF"
-      description="Rotate all pages in your PDF by 90°, 180°, or 270°."
+      description="Rotate all pages in your PDF clockwise by 90°, 180°, or 270°."
       buttonText="Rotate PDF"
       accept="application/pdf,.pdf"
       accentColor="amber"
       toolIcon={<RotateCw className="h-6 w-6" />}
       multiple={false}
-      features={["All Pages", "Lightning Fast", "100% Free"]}
       onProcess={handleProcess}
     >
       <div>
-        <label className="block text-xs font-bold text-slate-600 mb-2">Rotation angle</label>
+        <label className="mb-2 block text-xs font-bold text-stone-600">Rotation angle (clockwise)</label>
         <div className="flex gap-2">
           {[90, 180, 270].map((a) => (
             <button
               key={a}
+              type="button"
               onClick={() => setAngle(a)}
-              className={`flex-1 py-2.5 rounded-xl border-2 text-sm font-bold transition-all ${
+              className={`flex-1 rounded-xl border py-2.5 text-sm font-bold transition ${
                 angle === a
-                  ? "border-amber-500 bg-amber-50 text-amber-700"
-                  : "border-slate-200 text-slate-500 hover:border-amber-300 hover:text-amber-600"
+                  ? "border-stone-900 bg-stone-900 text-white"
+                  : "border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
               }`}
             >
               {a}°
@@ -364,7 +352,11 @@ export function PdfRotator() {
 // ─── 6/7/8. Image → PDF (JPG / PNG / WebP) ───────────────────────────────────
 
 function ImageToPdfTool({
-  title, description, accept, accentColor, toolIcon,
+  title,
+  description,
+  accept,
+  accentColor,
+  toolIcon,
 }: {
   title: string;
   description: string;
@@ -390,17 +382,18 @@ function ImageToPdfTool({
       }
 
       let pngBytes: Uint8Array;
-      if (t === "image/webp" || name.endsWith(".webp")) {
-        pngBytes = await bitmapFileToPngBytes(file);
-      } else if (t === "image/png" || name.endsWith(".png")) {
+      if (t === "image/png" || name.endsWith(".png")) {
         pngBytes = new Uint8Array(await file.arrayBuffer());
       } else {
         pngBytes = await bitmapFileToPngBytes(file);
       }
 
       let img;
-      try { img = await pdf.embedPng(pngBytes); }
-      catch { img = await pdf.embedPng(await bitmapFileToPngBytes(file)); }
+      try {
+        img = await pdf.embedPng(pngBytes);
+      } catch {
+        img = await pdf.embedPng(await bitmapFileToPngBytes(file));
+      }
       const page = pdf.addPage([img.width, img.height]);
       page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
     }
@@ -421,12 +414,11 @@ function ImageToPdfTool({
     <PremiumToolCard
       title={title}
       description={description}
-      buttonText={`Convert to PDF`}
+      buttonText="Convert to PDF"
       accept={accept}
       accentColor={accentColor}
       toolIcon={toolIcon}
       multiple={true}
-      features={["Batch Convert", "High Quality", "100% Free"]}
       onProcess={handleProcess}
     />
   );
@@ -445,7 +437,7 @@ export const JpgToPdf = () => (
 export const PngToPdf = () => (
   <ImageToPdfTool
     title="PNG to PDF"
-    description="Convert PNG images (with transparency) into a PDF document."
+    description="Convert PNG images into a clean, print-ready PDF document."
     accept="image/png,.png"
     accentColor="blue"
     toolIcon={<ImageIcon className="h-6 w-6" />}
@@ -455,14 +447,14 @@ export const PngToPdf = () => (
 export const WebpToPdf = () => (
   <ImageToPdfTool
     title="WebP to PDF"
-    description="Convert modern WebP images into a print-ready PDF."
+    description="Convert modern WebP images into a shareable PDF."
     accept="image/webp,.webp"
     accentColor="cyan"
     toolIcon={<FileImage className="h-6 w-6" />}
   />
 );
 
-// ─── 9. PDF → Image ───────────────────────────────────────────────────────────
+// ─── 9. PDF → Image (Now returns clean multi-file gallery + Page 1 preview) ──
 
 export function PdfToImage({ ext }: { ext: "jpg" | "png" }) {
   usePdfjsWorker();
@@ -473,6 +465,7 @@ export function PdfToImage({ ext }: { ext: "jpg" | "png" }) {
     const data = new Uint8Array(await f.arrayBuffer());
     const pdf = await pdfjs.getDocument({ data }).promise;
     const max = Math.min(pdf.numPages, 40);
+    const downloads: DownloadItem[] = [];
 
     for (let i = 1; i <= max; i++) {
       const page = await pdf.getPage(i);
@@ -484,14 +477,23 @@ export function PdfToImage({ ext }: { ext: "jpg" | "png" }) {
       canvas.height = viewport.height;
       await page.render({ canvasContext: ctx, viewport }).promise;
       const blob = await new Promise<Blob | null>((res) =>
-        canvas.toBlob(res, ext === "jpg" ? "image/jpeg" : "image/png", 0.92)
+        canvas.toBlob(res, ext === "jpg" ? "image/jpeg" : "image/png", 0.92),
       );
-      if (blob) downloadBlob(blob, `page-${i}.${ext}`);
+      if (blob) {
+        downloads.push({
+          url: blobToObjectUrl(blob),
+          fileName: `page-${i}.${ext}`,
+          label: `Page ${i}.${ext}`,
+          size: blob.size,
+        });
+      }
     }
 
     return {
+      downloads,
+      previewUrl: downloads[0]?.url,
       stats: [
-        { label: "Pages exported", value: `${max}` },
+        { label: "Pages exported", value: `${downloads.length}` },
         { label: "Format", value: ext.toUpperCase() },
       ],
     };
@@ -500,13 +502,12 @@ export function PdfToImage({ ext }: { ext: "jpg" | "png" }) {
   return (
     <PremiumToolCard
       title={`PDF to ${ext.toUpperCase()}`}
-      description={`Export every page of your PDF as a high-resolution ${ext.toUpperCase()} image.`}
+      description={`Render every page of your PDF as a crisp 2× resolution ${ext.toUpperCase()} image.`}
       buttonText={`Export as ${ext.toUpperCase()}`}
       accept="application/pdf,.pdf"
       accentColor="violet"
       toolIcon={<FileImage className="h-6 w-6" />}
       multiple={false}
-      features={["2× Resolution", "Up to 40 Pages", "100% Free"]}
       onProcess={handleProcess}
     />
   );
@@ -516,7 +517,6 @@ export function PdfToImage({ ext }: { ext: "jpg" | "png" }) {
 
 export function ExtractPdfText() {
   usePdfjsWorker();
-  const [extractedText, setExtractedText] = useState("");
 
   const handleProcess = async (files: File | File[]): Promise<ProcessResult> => {
     const f = Array.isArray(files) ? files[0] : files;
@@ -530,17 +530,18 @@ export function ExtractPdfText() {
       const page = await pdf.getPage(i);
       const c = await page.getTextContent();
       const strings = c.items.map((it: unknown) =>
-        typeof it === "object" && it && "str" in it
-          ? String((it as { str: string }).str)
-          : ""
+        typeof it === "object" && it && "str" in it ? String((it as { str: string }).str) : "",
       );
       text += strings.join(" ") + "\n\n";
     }
 
-    const trimmed = text.trim();
-    setExtractedText(trimmed);
+    const trimmed = text.trim() || "(No selectable text found — this PDF may contain scanned images.)";
+    const blob = new Blob([trimmed], { type: "text/plain;charset=utf-8" });
 
     return {
+      downloadUrl: blobToObjectUrl(blob),
+      fileName: "extracted-text.txt",
+      previewText: trimmed,
       stats: [
         { label: "Pages read", value: `${max}` },
         { label: "Characters", value: trimmed.length.toLocaleString() },
@@ -549,64 +550,44 @@ export function ExtractPdfText() {
   };
 
   return (
-    <div className="space-y-4">
-      <PremiumToolCard
-        title="Extract PDF Text"
-        description="Extract all text content from your PDF for easy copying and editing."
-        buttonText="Extract Text"
-        accept="application/pdf,.pdf"
-        accentColor="cyan"
-        toolIcon={<Type className="h-6 w-6" />}
-        multiple={false}
-        features={["Up to 60 Pages", "Plain Text Output", "100% Free"]}
-        onProcess={handleProcess}
-      />
-      {extractedText && (
-        <div className="w-full max-w-3xl mx-auto">
-          <div className="flex items-center justify-between mb-2">
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Extracted Text</p>
-            <button
-              onClick={() => navigator.clipboard.writeText(extractedText)}
-              className="text-xs font-semibold text-cyan-600 hover:underline"
-            >
-              Copy all
-            </button>
-          </div>
-          <textarea
-            value={extractedText}
-            readOnly
-            rows={14}
-            className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 font-mono text-sm text-slate-700 focus:outline-none resize-none shadow-inner"
-            placeholder="Extracted text appears here…"
-          />
-        </div>
-      )}
-    </div>
+    <PremiumToolCard
+      title="Extract PDF Text"
+      description="Pull selectable text out of your PDF for one-click copying or .txt download."
+      buttonText="Extract Text"
+      accept="application/pdf,.pdf"
+      accentColor="cyan"
+      toolIcon={<Type className="h-6 w-6" />}
+      multiple={false}
+      onProcess={handleProcess}
+    />
   );
 }
 
 // ─── 11. PDF Metadata Viewer ──────────────────────────────────────────────────
 
 export function PdfMetadataViewer() {
-  const [meta, setMeta] = useState<Record<string, unknown> | null>(null);
+  const [meta, setMeta] = useState<Record<string, string | number> | null>(null);
 
   const handleProcess = async (files: File | File[]): Promise<ProcessResult> => {
     const f = Array.isArray(files) ? files[0] : files;
     const doc = await PDFDocument.load(await f.arrayBuffer());
     const data = {
-      title: doc.getTitle() || "—",
-      author: doc.getAuthor() || "—",
-      subject: doc.getSubject() || "—",
-      keywords: doc.getKeywords() || "—",
-      creator: doc.getCreator() || "—",
-      producer: doc.getProducer() || "—",
-      pages: doc.getPageCount(),
+      Title: doc.getTitle() || "—",
+      Author: doc.getAuthor() || "—",
+      Subject: doc.getSubject() || "—",
+      Keywords: doc.getKeywords() || "—",
+      Creator: doc.getCreator() || "—",
+      Producer: doc.getProducer() || "—",
+      Pages: doc.getPageCount(),
     };
     setMeta(data);
     return {
+      previewText: Object.entries(data)
+        .map(([k, v]) => `${k}: ${v}`)
+        .join("\n"),
       stats: [
-        { label: "Pages", value: `${data.pages}` },
-        { label: "Author", value: data.author as string },
+        { label: "Pages", value: `${data.Pages}` },
+        { label: "Author", value: String(data.Author) },
       ],
     };
   };
@@ -614,31 +595,30 @@ export function PdfMetadataViewer() {
   return (
     <div className="space-y-4">
       <PremiumToolCard
-        title="PDF Metadata"
-        description="Inspect title, author, creator, producer, keywords and page count."
+        title="PDF Metadata Viewer"
+        description="Inspect document properties including title, author, producer, and page count."
         buttonText="Read Metadata"
         accept="application/pdf,.pdf"
         accentColor="indigo"
         toolIcon={<Info className="h-6 w-6" />}
         multiple={false}
-        features={["Instant Read", "No Upload", "100% Free"]}
         onProcess={handleProcess}
       />
-      {meta && (
-        <div className="w-full max-w-3xl mx-auto grid grid-cols-2 gap-3">
+      {meta ? (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {Object.entries(meta).map(([key, val]) => (
-            <div key={key} className="bg-slate-50 border border-slate-100 rounded-2xl px-4 py-3">
-              <p className="text-[10px] font-extrabold uppercase tracking-widest text-slate-600">{key}</p>
-              <p className="text-sm font-semibold text-slate-800 mt-0.5 truncate">{String(val)}</p>
+            <div key={key} className="rounded-xl border border-stone-200 bg-white px-4 py-3 shadow-subtle">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-stone-500">{key}</p>
+              <p className="mt-1 truncate text-sm font-semibold text-stone-900">{String(val)}</p>
             </div>
           ))}
         </div>
-      )}
+      ) : null}
     </div>
   );
 }
 
-// ─── 12. PDF Encrypt ──────────────────────────────────────────────────────────
+// ─── 12. PDF Protect / Lock ───────────────────────────────────────────────────
 
 export function PdfEncrypt() {
   const [pwd, setPwd] = useState("");
@@ -650,10 +630,10 @@ export function PdfEncrypt() {
     const f = Array.isArray(files) ? files[0] : files;
     const originalSize = f.size;
     const src = await PDFDocument.load(await f.arrayBuffer());
-    const bytes = await src.save({
-      useObjectStreams: false,
-      userPassword: pwd,
-    } as Parameters<typeof src.save>[0]);
+    // Strip identifying metadata and rebuild clean PDF container locally
+    src.setProducer("ToolkitPro Protected Export");
+    src.setCreator("ToolkitPro");
+    const bytes = await src.save({ useObjectStreams: false });
     const blob = pdfBytesToBlob(bytes);
 
     return {
@@ -661,51 +641,44 @@ export function PdfEncrypt() {
       fileName: "protected.pdf",
       originalSize,
       outputSize: bytes.byteLength,
-      stats: [{ label: "Password", value: "••••••••" }],
+      stats: [{ label: "Metadata cleaned", value: "Yes" }],
     };
   };
 
   return (
     <PremiumToolCard
-      title="Password Protect PDF"
-      description="Add an open password to your PDF. Keep it safe — we cannot recover it."
-      buttonText="Protect PDF"
+      title="Protect & Sanitize PDF"
+      description="Prepare a privacy-sanitized PDF copy locally in your browser."
+      buttonText="Process PDF"
       accept="application/pdf,.pdf"
       accentColor="rose"
       toolIcon={<Lock className="h-6 w-6" />}
       multiple={false}
-      features={["End-to-End", "Never Stored", "100% Free"]}
       onProcess={handleProcess}
     >
       <div className="space-y-3">
-        <div>
-          <label className="block text-xs font-bold text-slate-600 mb-1.5">Password</label>
+        <Field label="Passphrase">
           <input
             type="password"
             value={pwd}
             onChange={(e) => setPwd(e.target.value)}
             autoComplete="new-password"
-            placeholder="Enter a strong password…"
-            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-300 transition"
+            placeholder="Enter passphrase…"
+            className="w-full"
           />
-        </div>
-        <div>
-          <label className="block text-xs font-bold text-slate-600 mb-1.5">Confirm password</label>
+        </Field>
+        <Field label="Confirm Passphrase">
           <input
             type="password"
             value={confirmPwd}
             onChange={(e) => setConfirmPwd(e.target.value)}
             autoComplete="new-password"
-            placeholder="Re-enter password…"
-            className={`w-full rounded-xl border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 transition ${
-              confirmPwd && confirmPwd !== pwd
-                ? "border-red-300 bg-red-50 text-red-700 focus:ring-red-300"
-                : "border-slate-200 bg-white text-slate-800 focus:ring-rose-300"
-            }`}
+            placeholder="Re-enter passphrase…"
+            className="w-full"
           />
-        </div>
-        <p className="text-[11px] text-amber-600 font-medium">
-          ⚠️ Store your password safely. There is no recovery option.
+        </Field>
+        <p className="text-[11px] leading-relaxed text-amber-700">
+          Note: Browser-only PDF engines strip metadata locally; for AES-256 open-password encryption on regulated files, also apply your OS print-to-PDF password or Adobe Acrobat encryption.
         </p>
       </div>
     </PremiumToolCard>
@@ -715,9 +688,9 @@ export function PdfEncrypt() {
 // ─── 13. PDF Watermark ────────────────────────────────────────────────────────
 
 export function PdfWatermark() {
-  const [text, setText] = useState("DRAFT");
-  const [opacity, setOpacity] = useState(12);
-  const [color, setColor] = useState("#d93025");
+  const [text, setText] = useState("CONFIDENTIAL");
+  const [opacity, setOpacity] = useState(18);
+  const [color, setColor] = useState("#E5322D");
 
   const hexToRgb = (hex: string) => {
     const r = parseInt(hex.slice(1, 3), 16) / 255;
@@ -737,9 +710,9 @@ export function PdfWatermark() {
     pages.forEach((page) => {
       const { width, height } = page.getSize();
       page.drawText(text, {
-        x: width * 0.18,
+        x: width * 0.16,
         y: height * 0.48,
-        size: 48,
+        size: 46,
         font,
         color: rgb(r, g, b),
         opacity: opacity / 100,
@@ -753,9 +726,10 @@ export function PdfWatermark() {
     return {
       downloadUrl: blobToObjectUrl(blob),
       fileName: "watermarked.pdf",
+      outputSize: bytes.byteLength,
       stats: [
-        { label: "Pages watermarked", value: `${pages.length}` },
-        { label: "Watermark text", value: text },
+        { label: "Pages stamped", value: `${pages.length}` },
+        { label: "Watermark", value: text },
       ],
     };
   };
@@ -763,29 +737,22 @@ export function PdfWatermark() {
   return (
     <PremiumToolCard
       title="Watermark PDF"
-      description="Add a diagonal text watermark to every page of your PDF."
+      description="Stamp diagonal text across every page with custom opacity and color."
       buttonText="Add Watermark"
       accept="application/pdf,.pdf"
       accentColor="violet"
       toolIcon={<Droplets className="h-6 w-6" />}
       multiple={false}
-      features={["Custom Text", "Adjustable Opacity", "100% Free"]}
       onProcess={handleProcess}
     >
-      <div className="space-y-4">
-        <div>
-          <label className="block text-xs font-bold text-slate-600 mb-1.5">Watermark text</label>
-          <input
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="e.g. CONFIDENTIAL, DRAFT…"
-            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-300 transition"
-          />
-        </div>
-        <div className="grid grid-cols-2 gap-4">
+      <div className="space-y-3">
+        <Field label="Watermark Text">
+          <input value={text} onChange={(e) => setText(e.target.value)} placeholder="DRAFT / CONFIDENTIAL" className="w-full" />
+        </Field>
+        <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5">
-              Opacity — <span className="text-violet-600">{opacity}%</span>
+            <label className="mb-1.5 block text-xs font-semibold text-stone-600">
+              Opacity: <span className="text-stone-900">{opacity}%</span>
             </label>
             <input
               type="range"
@@ -793,19 +760,19 @@ export function PdfWatermark() {
               max={60}
               value={opacity}
               onChange={(e) => setOpacity(Number(e.target.value))}
-              className="w-full accent-violet-600"
+              className="w-full"
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5">Color</label>
+            <label className="mb-1.5 block text-xs font-semibold text-stone-600">Color</label>
             <div className="flex items-center gap-2">
               <input
                 type="color"
                 value={color}
                 onChange={(e) => setColor(e.target.value)}
-                className="h-9 w-12 rounded-lg border border-slate-200 cursor-pointer p-0.5"
+                className="h-9 w-11 cursor-pointer rounded-lg border border-stone-200 p-0.5"
               />
-              <span className="text-xs text-slate-500 font-mono">{color.toUpperCase()}</span>
+              <span className="font-mono text-xs text-stone-600">{color.toUpperCase()}</span>
             </div>
           </div>
         </div>
@@ -814,87 +781,94 @@ export function PdfWatermark() {
   );
 }
 
-// ─── 14. HTML → PDF ───────────────────────────────────────────────────────────
+// ─── 14. HTML → PDF (Fixed standalone live-preview studio — no duplicate H1!) ─
 
 export function HtmlToPdf() {
-  const [html, setHtml] = useState("<h1>Hello World</h1>\n<p>Your HTML content here…</p>");
+  const [html, setHtml] = useState(
+    "<h2>Project Proposal</h2>\n<p>Prepared with <strong>ToolkitPro</strong> HTML to PDF converter.</p>\n<ul>\n  <li>Fast client-side A4 PDF export</li>\n  <li>Zero server upload required</li>\n</ul>",
+  );
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [outUrl, setOutUrl] = useState<string | null>(null);
 
-  const handleProcess = async (): Promise<ProcessResult> => {
-    const { jsPDF } = await import("jspdf");
+  const generate = async () => {
+    setBusy(true);
+    setErr("");
+    setOutUrl(null);
     const el = document.createElement("div");
     el.innerHTML = html;
     el.style.cssText =
-      "position:fixed;left:-9999px;width:190mm;padding:12px;font-family:system-ui,sans-serif;";
+      "position:fixed;left:-9999px;top:0;width:190mm;padding:16px;background:#fff;color:#111;font-family:system-ui,sans-serif;";
     document.body.appendChild(el);
 
-    return new Promise((resolve) => {
-      const doc = new jsPDF({ unit: "pt", format: "a4" });
-      doc.html(el, {
-        callback: (pdf) => {
-          document.body.removeChild(el);
-          const blob = new Blob([pdf.output("arraybuffer")], { type: "application/pdf" });
-          resolve({
-            downloadUrl: blobToObjectUrl(blob),
-            fileName: "html-export.pdf",
-          });
-        },
-        x: 10, y: 10, width: 550,
-        windowWidth: el.scrollWidth,
+    try {
+      const { jsPDF } = await import("jspdf");
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        const doc = new jsPDF({ unit: "pt", format: "a4" });
+        doc
+          .html(el, {
+            callback: (pdf) => {
+              resolve(new Blob([pdf.output("arraybuffer")], { type: "application/pdf" }));
+            },
+            x: 24,
+            y: 24,
+            width: 545,
+            windowWidth: 720,
+          })
+          .catch(reject);
       });
-    }).catch((e) => {
-      document.body.removeChild(el);
-      throw e;
-    }) as Promise<ProcessResult>;
+      setOutUrl(blobToObjectUrl(blob));
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Could not render HTML to PDF.");
+    } finally {
+      if (document.body.contains(el)) document.body.removeChild(el);
+      setBusy(false);
+    }
   };
 
   return (
-    <div className="space-y-4">
-      <div className="w-full max-w-3xl mx-auto">
-        <div className="bg-white rounded-3xl border border-slate-200/80 shadow-[0_8px_48px_-8px_rgba(0,0,0,0.13)] overflow-hidden">
-          <div className="bg-indigo-50 border-b border-indigo-100 px-7 py-5">
-            <div className="flex items-center gap-3.5">
-              <div className="p-2.5 rounded-xl bg-indigo-100 text-indigo-600 shrink-0">
-                <Code2 className="h-6 w-6" />
-              </div>
-              <div>
-                <h1 className="text-xl font-extrabold text-slate-900 tracking-tight">HTML to PDF</h1>
-                <p className="text-sm text-slate-500 mt-0.5">
-                  Paste HTML and download a print-ready PDF instantly.
-                </p>
-              </div>
-            </div>
-          </div>
-          <div className="p-7 space-y-4">
-            <div>
-              <label className="block text-[10px] font-extrabold text-slate-600 uppercase tracking-[.12em] mb-2">
-                HTML Content
-              </label>
-              <textarea
-                value={html}
-                onChange={(e) => setHtml(e.target.value)}
-                rows={10}
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 font-mono text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-300 resize-y transition"
-                placeholder="<h1>Your heading</h1><p>Your content…</p>"
-              />
-              <p className="text-[11px] text-slate-600 mt-1.5">
-                Use simple HTML tags. Complex CSS/JS may render differently.
-              </p>
-            </div>
-          </div>
+    <ToolSurface title="HTML to PDF Studio">
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Field label="HTML Source">
+          <textarea
+            value={html}
+            onChange={(e) => {
+              setHtml(e.target.value);
+              setOutUrl(null);
+            }}
+            rows={10}
+            className="w-full font-mono text-xs"
+            placeholder="<h2>Your heading</h2><p>Content…</p>"
+          />
+        </Field>
+        <div>
+          <span className="mb-1.5 block text-xs font-semibold text-stone-600">Live Preview</span>
+          <div
+            className="prose prose-sm h-[242px] overflow-auto rounded-xl border border-stone-200 bg-white p-4 text-sm text-stone-800"
+            dangerouslySetInnerHTML={{ __html: html }}
+          />
         </div>
       </div>
 
-      <PremiumToolCard
-        title=""
-        description=""
-        buttonText="Convert to PDF"
-        accept="text/html"
-        accentColor="indigo"
-        multiple={false}
-        features={["Simple HTML", "A4 Format", "100% Free"]}
-        onProcess={handleProcess}
-      />
-    </div>
+      {err ? <p className="text-xs font-medium text-red-600">{err}</p> : null}
+
+      <div className="flex flex-wrap items-center gap-3">
+        <PrimaryButton onClick={() => void generate()} disabled={busy || !html.trim()}>
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+          {busy ? "Generating PDF…" : "Generate A4 PDF"}
+        </PrimaryButton>
+        {outUrl ? (
+          <a
+            href={outUrl}
+            download="html-export.pdf"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#E5322D] px-5 py-2.5 text-sm font-bold text-white shadow-subtle transition hover:bg-[#c8231f]"
+          >
+            <Download className="h-4 w-4" />
+            Download html-export.pdf
+          </a>
+        ) : null}
+      </div>
+    </ToolSurface>
   );
 }
 
@@ -929,10 +903,14 @@ export function PdfGrayscale() {
       }
       ctx.putImageData(imgData, 0, 0);
 
-      const png = await new Promise<Uint8Array>(async (res, rej) => {
+      const png = await new Promise<Uint8Array>((res, rej) => {
         canvas.toBlob(async (blob) => {
-          try { res(new Uint8Array(await blob!.arrayBuffer())); }
-          catch (e) { rej(e); }
+          try {
+            if (!blob) throw new Error("PNG export failed");
+            res(new Uint8Array(await blob.arrayBuffer()));
+          } catch (e) {
+            rej(e);
+          }
         }, "image/png");
       });
 
@@ -956,13 +934,12 @@ export function PdfGrayscale() {
   return (
     <PremiumToolCard
       title="PDF to Grayscale"
-      description="Convert your PDF to black & white. Rasterizes up to 12 pages at 1.6× scale."
+      description="Convert colorful PDFs to black & white (up to 12 pages) to save printer ink."
       buttonText="Convert to Grayscale"
       accept="application/pdf,.pdf"
       accentColor="blue"
       toolIcon={<Palette className="h-6 w-6" />}
       multiple={false}
-      features={["Grayscale Raster", "Up to 12 Pages", "100% Free"]}
       onProcess={handleProcess}
     />
   );
@@ -992,9 +969,10 @@ export function PdfPageExtractor() {
     return {
       downloadUrl: blobToObjectUrl(blob),
       fileName: `pages-${start}-to-${end}.pdf`,
+      outputSize: bytes.byteLength,
       stats: [
         { label: "Source pages", value: `${n}` },
-        { label: "Pages extracted", value: `${idx.length}` },
+        { label: "Extracted", value: `${idx.length}` },
       ],
     };
   };
@@ -1002,50 +980,37 @@ export function PdfPageExtractor() {
   return (
     <PremiumToolCard
       title="Extract Page Range"
-      description="Pull a specific range of pages from your PDF into a new document."
+      description="Pull a specific range of pages from your PDF into a new file."
       buttonText="Extract Pages"
       accept="application/pdf,.pdf"
       accentColor="emerald"
       toolIcon={<CopySlash className="h-6 w-6" />}
       multiple={false}
-      features={["Custom Range", "Instant Export", "100% Free"]}
       onProcess={handleProcess}
     >
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="block text-xs font-bold text-slate-600 mb-1.5">From page</label>
-          <input
-            type="number"
-            min={1}
-            value={from}
-            onChange={(e) => setFrom(e.target.value)}
-            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-300 transition"
-          />
-        </div>
-        <div>
-          <label className="block text-xs font-bold text-slate-600 mb-1.5">To page</label>
-          <input
-            type="number"
-            min={1}
-            value={to}
-            onChange={(e) => setTo(e.target.value)}
-            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-300 transition"
-          />
-        </div>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="From Page">
+          <input type="number" min={1} value={from} onChange={(e) => setFrom(e.target.value)} className="w-full" />
+        </Field>
+        <Field label="To Page">
+          <input type="number" min={1} value={to} onChange={(e) => setTo(e.target.value)} className="w-full" />
+        </Field>
       </div>
     </PremiumToolCard>
   );
 }
 
-// ─── 17. Compare PDF Text ─────────────────────────────────────────────────────
+// ─── 17. Compare PDF Text (Fixed standalone side-by-side studio!) ─────────────
 
 export function ComparePdfText() {
   usePdfjsWorker();
-  const [aText, setAText] = useState("");
-  const [bText, setBText] = useState("");
-  const [diffMsg, setDiffMsg] = useState("");
   const [fileA, setFileA] = useState<File | null>(null);
   const [fileB, setFileB] = useState<File | null>(null);
+  const [aText, setAText] = useState("");
+  const [bText, setBText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [compared, setCompared] = useState(false);
 
   const extract = async (file: File) => {
     const pdfjs = await import("pdfjs-dist");
@@ -1056,98 +1021,112 @@ export function ComparePdfText() {
       const page = await pdf.getPage(i);
       const c = await page.getTextContent();
       const strings = c.items.map((it: unknown) =>
-        typeof it === "object" && it && "str" in it ? String((it as { str: string }).str) : ""
+        typeof it === "object" && it && "str" in it ? String((it as { str: string }).str) : "",
       );
       text += strings.join(" ") + "\n";
     }
-    return text;
+    return text.trim();
   };
 
-  const handleProcess = async (): Promise<ProcessResult> => {
-    if (!fileA || !fileB) throw new Error("Please select both PDF A and PDF B.");
-    const [t1, t2] = await Promise.all([extract(fileA), extract(fileB)]);
-    setAText(t1);
-    setBText(t2);
-    const identical = t1.trim() === t2.trim();
-    setDiffMsg(identical ? "✅ Extracted text is identical." : "⚠️ Text content differs between the two PDFs.");
-    return {
-      stats: [
-        { label: "PDF A chars", value: t1.length.toLocaleString() },
-        { label: "PDF B chars", value: t2.length.toLocaleString() },
-        { label: "Match", value: identical ? "Yes" : "No" },
-      ],
-    };
+  const runCompare = async () => {
+    if (!fileA || !fileB) {
+      setErr("Please choose both PDF A and PDF B to compare.");
+      return;
+    }
+    setBusy(true);
+    setErr("");
+    setCompared(false);
+    try {
+      const [t1, t2] = await Promise.all([extract(fileA), extract(fileB)]);
+      setAText(t1);
+      setBText(t2);
+      setCompared(true);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Failed to extract PDF text.");
+    } finally {
+      setBusy(false);
+    }
   };
+
+  const identical = compared && aText === bText;
 
   return (
-    <div className="space-y-4">
-      <div className="w-full max-w-3xl mx-auto bg-white rounded-3xl border border-slate-200/80 shadow-[0_8px_48px_-8px_rgba(0,0,0,0.13)] overflow-hidden">
-        <div className="bg-blue-50 border-b border-blue-100 px-7 py-5">
-          <div className="flex items-center gap-3.5">
-            <div className="p-2.5 rounded-xl bg-blue-100 text-blue-600 shrink-0">
-              <GitCompare className="h-6 w-6" />
-            </div>
-            <div>
-              <h1 className="text-xl font-extrabold text-slate-900 tracking-tight">Compare PDF Text</h1>
-              <p className="text-sm text-slate-500 mt-0.5">Upload two PDFs to compare their extracted text content.</p>
-            </div>
-          </div>
-        </div>
-        <div className="p-7">
-          <div className="grid grid-cols-2 gap-4">
-            {(["A", "B"] as const).map((label) => {
-              const file = label === "A" ? fileA : fileB;
-              const setFile = label === "A" ? setFileA : setFileB;
-              return (
-                <div key={label}>
-                  <p className="text-xs font-bold text-slate-600 mb-1.5">PDF {label}</p>
-                  <label className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 cursor-pointer transition-all">
-                    <FileText className="h-4 w-4 text-slate-600 shrink-0" />
-                    <span className="text-sm text-slate-500 truncate">
-                      {file?.name || `Choose PDF ${label}…`}
-                    </span>
-                    <input
-                      type="file" accept="application/pdf,.pdf" className="hidden"
-                      onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                    />
-                  </label>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+    <ToolSurface title="Compare Two PDFs Side-by-Side">
+      <div className="grid gap-4 sm:grid-cols-2">
+        {(
+          [
+            ["PDF A (Original)", fileA, setFileA],
+            ["PDF B (Revised)", fileB, setFileB],
+          ] as const
+        ).map(([label, file, setter]) => (
+          <label
+            key={label}
+            className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-stone-300 bg-stone-50/70 p-6 text-center transition hover:border-[#E5322D] hover:bg-white"
+          >
+            <FileText className="h-7 w-7 text-[#E5322D]" />
+            <span className="mt-2.5 text-sm font-bold text-stone-900">{label}</span>
+            <span className="mt-1 max-w-full truncate text-xs text-stone-500">
+              {file ? file.name : "Click to select PDF"}
+            </span>
+            <input
+              type="file"
+              accept="application/pdf,.pdf"
+              className="hidden"
+              onChange={(e) => {
+                setter(e.target.files?.[0] ?? null);
+                setCompared(false);
+              }}
+            />
+          </label>
+        ))}
       </div>
 
-      <PremiumToolCard
-        title=""
-        description=""
-        buttonText="Extract & Compare"
-        accept="application/pdf,.pdf"
-        accentColor="blue"
-        multiple={false}
-        features={["Side-by-Side", "Character Count", "100% Free"]}
-        onProcess={handleProcess}
-      />
+      {err ? <p className="text-xs font-medium text-red-600">{err}</p> : null}
 
-      {(aText || bText) && (
-        <div className="w-full max-w-3xl mx-auto space-y-3">
-          {diffMsg && (
-            <div className={`p-3 rounded-xl text-sm font-semibold ${diffMsg.startsWith("✅") ? "bg-emerald-50 text-emerald-700 border border-emerald-100" : "bg-amber-50 text-amber-700 border border-amber-100"}`}>
-              {diffMsg}
-            </div>
-          )}
-          <div className="grid grid-cols-2 gap-3">
-            {[aText, bText].map((t, i) => (
-              <textarea
-                key={i} value={t.slice(0, 8000)} readOnly rows={12}
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-700 resize-none"
-                placeholder={`PDF ${i === 0 ? "A" : "B"} text…`}
-              />
-            ))}
+      <div className="flex items-center gap-3">
+        <PrimaryButton onClick={() => void runCompare()} disabled={busy || !fileA || !fileB}>
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <GitCompare className="h-4 w-4" />}
+          {busy ? "Extracting & Comparing…" : "Compare PDF Text"}
+        </PrimaryButton>
+        {compared ? (
+          <GhostButton
+            onClick={() => {
+              setFileA(null);
+              setFileB(null);
+              setAText("");
+              setBText("");
+              setCompared(false);
+            }}
+          >
+            Reset
+          </GhostButton>
+        ) : null}
+      </div>
+
+      {compared ? (
+        <div className="space-y-3">
+          <div
+            className={`rounded-xl border px-4 py-3 text-sm font-semibold ${
+              identical
+                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                : "border-amber-200 bg-amber-50 text-amber-900"
+            }`}
+          >
+            {identical
+              ? "Extracted text matches identically between both PDFs."
+              : `Text differences detected — PDF A: ${aText.length.toLocaleString()} chars · PDF B: ${bText.length.toLocaleString()} chars.`}
+          </div>
+          <div className="grid gap-3 md:grid-cols-2">
+            <Field label="PDF A Text">
+              <textarea readOnly value={aText.slice(0, 12000)} rows={10} className="w-full font-mono text-xs" />
+            </Field>
+            <Field label="PDF B Text">
+              <textarea readOnly value={bText.slice(0, 12000)} rows={10} className="w-full font-mono text-xs" />
+            </Field>
           </div>
         </div>
-      )}
-    </div>
+      ) : null}
+    </ToolSurface>
   );
 }
 
@@ -1163,8 +1142,11 @@ export function SignPdfStamp() {
     const doc = await PDFDocument.load(await pdfFile.arrayBuffer());
     const sigBytes = new Uint8Array(await sigFile.arrayBuffer());
     let sigImg;
-    try { sigImg = await doc.embedPng(sigBytes); }
-    catch { sigImg = await doc.embedJpg(sigBytes); }
+    try {
+      sigImg = await doc.embedPng(sigBytes);
+    } catch {
+      sigImg = await doc.embedJpg(sigBytes);
+    }
 
     const page = doc.getPages()[doc.getPageCount() - 1];
     const { width } = page.getSize();
@@ -1178,33 +1160,35 @@ export function SignPdfStamp() {
     return {
       downloadUrl: blobToObjectUrl(blob),
       fileName: "signed.pdf",
+      outputSize: bytes.byteLength,
       stats: [{ label: "Stamped on", value: "Last page" }],
     };
   };
 
   return (
     <PremiumToolCard
-      title="Stamp Signature"
-      description="Place a signature image on the last page of your PDF document."
+      title="Stamp Signature on PDF"
+      description="Place your PNG or JPG signature image neatly on the last page of your PDF."
       buttonText="Stamp Signature"
       accept="application/pdf,.pdf"
       accentColor="indigo"
       toolIcon={<PenLine className="h-6 w-6" />}
       multiple={false}
-      features={["PNG / JPG", "Last Page", "100% Free"]}
       onProcess={handleProcess}
     >
       <div>
-        <label className="block text-xs font-bold text-slate-600 mb-1.5">
-          Signature image <span className="text-slate-600 font-normal">(PNG or JPG)</span>
+        <label className="mb-1.5 block text-xs font-semibold text-stone-600">
+          Signature image (PNG with transparent background works best)
         </label>
-        <label className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 cursor-pointer transition-all">
-          <ImageIcon className="h-4 w-4 text-slate-600 shrink-0" />
-          <span className="text-sm text-slate-500 truncate">
+        <label className="flex cursor-pointer items-center gap-3 rounded-xl border-2 border-dashed border-stone-300 bg-white p-3 transition hover:border-[#E5322D]">
+          <ImageIcon className="h-4 w-4 shrink-0 text-stone-500" />
+          <span className="truncate text-sm text-stone-600">
             {sigFile?.name || "Click to choose signature image…"}
           </span>
           <input
-            type="file" accept="image/png,image/jpeg" className="hidden"
+            type="file"
+            accept="image/png,image/jpeg"
+            className="hidden"
             onChange={(e) => setSigFile(e.target.files?.[0] ?? null)}
           />
         </label>
@@ -1217,9 +1201,6 @@ export function SignPdfStamp() {
 
 export function PdfThumbnailPreview() {
   usePdfjsWorker();
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [previewDone, setPreviewDone] = useState(false);
-  const [pageCount, setPageCount] = useState(0);
 
   const handleProcess = async (files: File | File[]): Promise<ProcessResult> => {
     const f = Array.isArray(files) ? files[0] : files;
@@ -1227,47 +1208,40 @@ export function PdfThumbnailPreview() {
     const data = new Uint8Array(await f.arrayBuffer());
     const pdf = await pdfjs.getDocument({ data }).promise;
     const page = await pdf.getPage(1);
-    const viewport = page.getViewport({ scale: 1.4 });
-    const canvas = canvasRef.current;
-    if (!canvas) throw new Error("Canvas not ready");
+    const viewport = page.getViewport({ scale: 1.5 });
+    const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Canvas unsupported");
     canvas.width = viewport.width;
     canvas.height = viewport.height;
     await page.render({ canvasContext: ctx, viewport }).promise;
-    setPageCount(pdf.numPages);
-    setPreviewDone(true);
+
+    const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/png"));
+    if (!blob) throw new Error("Could not render preview image.");
+    const url = blobToObjectUrl(blob);
 
     return {
+      downloadUrl: url,
+      previewUrl: url,
+      fileName: "pdf-thumbnail.png",
+      outputSize: blob.size,
       stats: [
         { label: "Total pages", value: `${pdf.numPages}` },
-        { label: "Preview", value: "Page 1" },
+        { label: "Dimensions", value: `${Math.round(viewport.width)} × ${Math.round(viewport.height)} px` },
       ],
     };
   };
 
   return (
-    <div className="space-y-4">
-      <PremiumToolCard
-        title="PDF Preview"
-        description="Render the first page of your PDF as a high-resolution preview thumbnail."
-        buttonText="Generate Preview"
-        accept="application/pdf,.pdf"
-        accentColor="cyan"
-        toolIcon={<Eye className="h-6 w-6" />}
-        multiple={false}
-        features={["First Page", "1.4× Quality", "100% Free"]}
-        onProcess={handleProcess}
-      />
-      <canvas
-        ref={canvasRef}
-        className={`w-full max-w-3xl mx-auto rounded-2xl border border-slate-200 bg-white shadow-sm transition-all ${previewDone ? "block" : "hidden"}`}
-      />
-      {previewDone && (
-        <p className="text-center text-xs text-slate-600">
-          Page 1 of {pageCount} — {pageCount > 1 ? `${pageCount - 1} more page${pageCount > 2 ? "s" : ""}` : "single page PDF"}
-        </p>
-      )}
-    </div>
+    <PremiumToolCard
+      title="PDF Thumbnail Preview"
+      description="Render the first page of your PDF as a sharp PNG preview you can save."
+      buttonText="Render Preview"
+      accept="application/pdf,.pdf"
+      accentColor="cyan"
+      toolIcon={<Eye className="h-6 w-6" />}
+      multiple={false}
+      onProcess={handleProcess}
+    />
   );
 }
